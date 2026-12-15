@@ -9,417 +9,792 @@
 <style>
 /* VOICE: herramienta de taller, precisa y tranquila.
    IDEA: la hoja de ajuste de un torno junto al panel del marcador.
-   PICTURE: el propio dígito — placa negra, LEDs verdes y el esqueleto naranja impreso, grande.
+   PICTURE: el propio dígito — placa negra, LEDs verdes y el protector impreso, grande.
    COLOUR and TYPE: aluminio #e9eaec, negro de marcador, naranja filamento #ff4f00, verde LED; noche #141517. Geist.
-   LAYOUT: visor a la izquierda (fijo al hacer scroll), parámetros a la derecha; en teléfono se apila. */
-:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--card:light-dark(#f7f7f8,#1c1d21);--ink:light-dark(#121316,#ececee);--mute:light-dark(#585b63,#a2a5ad);--line:light-dark(#cdd0d5,#2d2f35);--acc:#ff4f00;--accInk:light-dark(#c33c00,#ff7a3d);--stage:#0b0c0e}
+   LAYOUT: visor a la izquierda (fijo al hacer scroll), pasos numerados a la derecha; en teléfono se apila. */
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--card:light-dark(#f7f7f8,#1c1d21);--ink:light-dark(#121316,#ececee);--mute:light-dark(#585b63,#a2a5ad);--line:light-dark(#cdd0d5,#2d2f35);--acc:#ff4f00;--accInk:light-dark(#c33c00,#ff7a3d);--ok:light-dark(#11803c,#5fd98a);--stage:#0b0c0e;--soft:light-dark(#fff1e8,#2b1a10)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Geist,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
 h1{font-size:clamp(28px,3.4vw,40px);line-height:1.05;font-weight:600;margin:0 0 8px;text-wrap:balance;letter-spacing:-.01em}
 .top{padding:28px max(4vw,16px) 18px;max-width:1400px;margin:0 auto}
-.top p{margin:0;color:var(--mute);max-width:68ch}
-.app{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:20px;padding:0 max(4vw,16px) 40px;max-width:1400px;margin:0 auto;align-items:start}
+.top p{margin:0;color:var(--mute);max-width:72ch}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:20px;padding:0 max(4vw,16px) 40px;max-width:1400px;margin:0 auto;align-items:start}
 .viewer{position:sticky;top:12px}
 .tabs{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
 .tabs button,.btn{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.btn.sm{min-height:38px;font-size:14px;padding:0 12px}
+.btn:disabled{opacity:.45;cursor:default}
 .tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-.stage{position:relative;height:min(72vh,720px);min-height:380px;background:radial-gradient(120% 90% at 50% 20%,#23252b,var(--stage));border-radius:14px;overflow:hidden}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible,label:focus-within{outline:3px solid var(--acc);outline-offset:2px}
+.stage{position:relative;height:min(70vh,700px);min-height:380px;background:radial-gradient(120% 90% at 50% 20%,#23252b,var(--stage));border-radius:14px;overflow:hidden}
 .stage canvas,.stage svg{position:absolute;inset:0;width:100%;height:100%;display:block}
 .stage svg{display:none}.stage[data-v=plan] svg{display:block}.stage[data-v=plan] canvas{display:none}
+.stage svg [data-d]{cursor:grab;touch-action:none}
 .load{position:absolute;inset:auto 16px 16px 16px;color:#cfd2d8;font-size:14px}
-.hint{position:absolute;left:14px;top:12px;color:#9a9ea8;font-size:13px;pointer-events:none}
-.opts{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin:10px 0 0;font-size:14px;color:var(--mute)}
+.busy{position:absolute;right:14px;top:12px;color:#ffb98f;font-size:13px}
+.hint{position:absolute;left:14px;top:12px;color:#9a9ea8;font-size:13px;pointer-events:none;max-width:60%}
+.bar{position:absolute;left:10px;right:10px;bottom:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px;border-radius:12px;background:rgba(14,15,18,.88);color:#e6e7ea;font-size:14px}
+.bar .btn{background:#26282e;color:#fff;border-color:#3a3d44}
+.bar .btn.primary{background:var(--acc);border-color:var(--acc)}
+.bar b{font-weight:600}
+.opts{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center;margin:10px 0 0;font-size:14px;color:var(--mute)}
 .opts label{display:flex;gap:8px;align-items:center;min-height:44px}
 .opts input[type=range]{width:120px;accent-color:var(--acc)}
-.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:12px}
-.stats div{background:var(--card);padding:10px 12px}
-.stats b{display:block;font-size:20px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
-.stats span{font-size:13px;color:var(--mute)}
+.opts input[type=checkbox]{width:20px;height:20px;accent-color:var(--acc)}
+.opts select{height:38px;width:auto}
+.review{margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px 14px}
+.chk{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;padding:10px 0;border-bottom:1px solid var(--line);align-items:start}
+.chk:last-child{border-bottom:0}
+.chk i{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:13px;font-weight:700;color:#fff;margin-top:1px}
+.chk i.ok{background:var(--ok)}.chk i.warn{background:#d98a00}.chk i.bad{background:#d43c1c}.chk i.info{background:#6b7280}
+.chk b{font-weight:600;display:block;line-height:1.35}.chk span{font-size:14px;color:var(--mute)}
 .warn{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
-.warn li{padding:8px 12px;border-radius:10px;background:light-dark(#fff1e8,#2b1a10);color:var(--accInk);font-size:14px}
-.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.warn li{padding:8px 12px;border-radius:10px;background:var(--soft);color:var(--accInk);font-size:14px}
+.actions{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:12px}
 .primary{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
 .primary:disabled{opacity:.5;cursor:wait}
-#dlmsg{font-size:14px;color:var(--mute)}
+#dlmsg{font-size:14px;color:var(--mute);flex-basis:100%}
 .panel{display:grid;gap:12px}
 .box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
-.box h2{font-size:17px;margin:0 0 2px;font-weight:600}
+.box h2{font-size:17px;margin:0 0 2px;font-weight:600;display:flex;gap:10px;align-items:baseline}
+.box h2 em{font-style:normal;color:var(--acc);font-variant-numeric:tabular-nums}
 .box .sub{font-size:13px;color:var(--mute);margin:0 0 8px}
-.row{display:grid;grid-template-columns:minmax(0,1fr) 112px;gap:10px;align-items:center;padding:4px 0}
-.row.sel{grid-template-columns:minmax(0,1fr) 160px}.row label{font-size:14px;line-height:1.3}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 116px;gap:10px;align-items:center;padding:4px 0}
+.row.sel{grid-template-columns:minmax(0,1fr) 190px}
+.row label,.row>span{font-size:14px;line-height:1.3}
 .num{display:flex;align-items:center;border:1px solid var(--line);border-radius:9px;background:var(--bg);height:40px;padding-right:8px}
 .num input{width:100%;font:inherit;font-size:16px;border:0;background:none;color:var(--ink);padding:0 8px;text-align:right;font-variant-numeric:tabular-nums}
 .num i{font-style:normal;font-size:13px;color:var(--mute)}
-select,.txt{font:inherit;font-size:16px;height:40px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 8px;width:100%}
-.chk{display:flex;justify-content:flex-end}.chk input{width:22px;height:22px;accent-color:var(--acc)}
-.presets{display:grid;gap:8px}.presets .line{display:flex;gap:8px}.presets .btn{flex:none}
+select,.txt,textarea{font:inherit;font-size:16px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 8px;width:100%}
+select,.txt{height:40px}
+textarea{height:96px;padding:8px;font-size:14px;font-variant-numeric:tabular-nums;resize:vertical}
+.cb{display:flex;gap:10px;align-items:center;min-height:40px;font-size:14px}
+.cb input{width:22px;height:22px;accent-color:var(--acc);flex:none}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:var(--mute);margin-top:6px}
+.line{display:flex;gap:8px}.line>*{flex:1 1 0}.line .btn{flex:none}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:11px;padding:3px;margin:6px 0 10px}
+.seg button{font:inherit;font-size:14px;min-height:40px;border:0;border-radius:8px;background:none;color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.18);font-weight:600}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:6px 0}
+.cards label{display:grid;gap:2px;padding:10px 12px;border:1px solid var(--line);border-radius:11px;cursor:pointer;background:var(--bg);font-size:13px;color:var(--mute)}
+.cards label b{font-size:14px;color:var(--ink);font-weight:600}
+.cards input{position:absolute;opacity:0;pointer-events:none}
+.cards label:has(input:checked){border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.note{font-size:13px;color:var(--mute);margin:6px 0 0}
+.steps{margin:4px 0 8px;padding-left:20px;font-size:14px;color:var(--mute)}
+.steps li{margin:2px 0}
+.mini{display:block;width:100%;max-width:150px;margin:4px auto 8px}
 details.box summary{cursor:pointer;font-weight:600;min-height:28px}
-details.box ol,details.box ul{margin:8px 0 0;padding-left:20px;font-size:14px;color:var(--mute)}
+details.box h3{font-size:14px;margin:14px 0 2px;color:var(--mute);font-weight:600}
+details.box ul,details.box ol{margin:8px 0 0;padding-left:20px;font-size:14px;color:var(--mute)}
 details.box li{margin:4px 0}
-.note{font-size:13px;color:var(--mute);margin:0}
-@media(max-width:900px){.app{grid-template-columns:minmax(0,1fr)}.viewer{position:static}.stage{height:62vh;min-height:340px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.newd{border:1px dashed var(--acc);border-radius:12px;padding:10px;margin-top:10px;display:grid;gap:6px}
+@media(max-width:600px){#planBar span{display:none}}
+@media(max-width:900px){.app{grid-template-columns:minmax(0,1fr)}.viewer{position:static}.stage{height:62vh;min-height:340px}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.186.1/examples/jsm/"}}</script>
 </head>
 <body>
 <header class="top">
   <h1>Protector antipelotazos para dígitos LED</h1>
-  <p>Esqueleto impreso en 3D que va solo sobre la parte de la placa sin LEDs: marco, huecos del 8 y diagonales entre segmentos. Cambia las medidas y descarga los STL listos para la Bambu A1.</p>
+  <p>Una orilla delgada que abraza la placa por fuera y dos centros dentro del 8, lejos de los LED. Mide solo lo seguro, marca los huecos sobre una foto y la página revisa cuánto entra la pelota antes de que imprimas.</p>
 </header>
 <main class="app">
   <section class="viewer">
     <div class="tabs" role="tablist">
       <button role="tab" id="t-3d" aria-selected="true" data-v="3d">3D</button>
-      <button role="tab" id="t-plan" aria-selected="false" data-v="plan">Plano con medidas</button>
+      <button role="tab" id="t-plan" aria-selected="false" data-v="plan">Plano y foto</button>
       <button role="tab" id="t-bed" aria-selected="false" data-v="bed">En la cama</button>
     </div>
     <div class="stage" id="stage" data-v="3d">
       <canvas id="c3"></canvas>
       <svg id="plan" xmlns="http://www.w3.org/2000/svg"></svg>
       <div class="hint" id="hint">Arrastra para girar · rueda o pellizco para acercar</div>
+      <div class="busy" id="busy" hidden>Calculando…</div>
       <div class="load" id="load">Cargando el motor 3D…</div>
+      <div class="bar" id="pickBar" style="top:10px;bottom:auto" hidden><span id="pickMsg"></span><button class="btn sm" id="pickUndo" type="button">Quitar punto</button><button class="btn sm primary" id="pickOk" type="button" disabled>Enderezar foto</button><button class="btn sm" id="pickCancel" type="button">Cancelar</button></div>
+      <div class="bar" id="planBar" style="top:10px;bottom:auto" hidden><span>Arrastra los rectángulos verdes al borde de los LED y los agujeros a su lugar.</span><button class="btn sm" id="hAdd" type="button">Agregar agujero</button><button class="btn sm" id="hDel" type="button" disabled>Quitar agujero</button></div>
     </div>
     <div class="opts">
       <label id="o-exp"><input type="checkbox" id="explode"> Separar las piezas</label>
-      <label id="o-leds"><input type="checkbox" id="showLeds" checked> Ver LEDs</label>
-      <label id="o-photo">Foto de la placa <input type="file" id="photo" accept="image/*"></label>
-      <label id="o-op">Transparencia <input type="range" id="photoOp" min="0" max="1" step="0.05" value="0.6"></label>
+      <label id="o-leds"><input type="checkbox" id="showLeds" checked> Ver LED</label>
+      <label id="o-col">Color <select id="col"><option value="k">Negro, como quedaría</option><option value="o">Naranja, para revisar</option></select></label>
+      <label id="o-op" hidden>Foto <input type="range" id="photoOp" min="0" max="1" step="0.05" value="0.75"></label>
     </div>
-    <div class="stats" id="stats"></div>
+    <div class="review" id="review"></div>
     <ul class="warn" id="warn"></ul>
     <div class="actions">
       <button class="btn primary" id="dl" disabled>Descargar STL para imprimir (.zip)</button>
+      <button class="btn" id="exp" type="button">Exportar medidas (.json)</button>
       <span id="dlmsg"></span>
     </div>
   </section>
-  <aside class="panel">
-    <div class="box presets">
-      <h2>Medidas guardadas</h2>
-      <div class="line"><select id="preset" aria-label="Medidas guardadas"></select><button class="btn" id="reset" type="button">Restablecer</button></div>
-      <div class="line"><input class="txt" id="pname" placeholder="Nombre, p. ej. Dígito 45 cm"><button class="btn" id="psave" type="button">Guardar</button></div>
-      <p class="note">Valores iniciales tomados de tu boceto (aprox.). Confírmalos con regla antes de imprimir. Las medidas guardadas quedan solo en este navegador.</p>
+
+  <aside class="panel" id="panel">
+    <div class="box">
+      <h2>Dígito</h2>
+      <div class="line"><select id="preset" aria-label="Dígitos guardados"></select><button class="btn" id="newBtn" type="button">Nuevo</button></div>
+      <div class="line" style="margin-top:8px"><input class="txt" id="name" data-k="name" aria-label="Nombre del dígito"><button class="btn" id="save" type="button">Guardar</button></div>
+      <div class="tools"><button class="btn sm" id="undo" type="button" disabled>Deshacer</button><button class="btn sm" id="redo" type="button" disabled>Rehacer</button><label class="btn sm" style="display:flex;align-items:center">Importar .json<input type="file" id="imp" accept=".json,application/json" hidden></label></div>
+      <div class="newd" id="newForm" hidden>
+        <b>Nuevo dígito</b>
+        <div class="row"><label for="nName">Nombre</label><input class="txt" id="nName" placeholder="Dígito 18 pulgadas"></div>
+        <div class="row"><label for="nW">Ancho de la placa</label><span class="num"><input id="nW" type="number" inputmode="decimal" value="190"><i>mm</i></span></div>
+        <div class="row"><label for="nH">Alto de la placa</label><span class="num"><input id="nH" type="number" inputmode="decimal" value="320"><i>mm</i></span></div>
+        <p class="note">Empieza con el diseño del 12″ ajustado a ese tamaño. Luego afina los huecos con la foto.</p>
+        <div class="line"><button class="btn primary" id="nOk" type="button">Crear</button><button class="btn" id="nCancel" type="button">Cancelar</button></div>
+      </div>
+      <p class="note">Se guarda en este navegador. Exporta el .json para pasarlo a otra compu.</p>
     </div>
-    <form id="form" class="panel" onsubmit="return false"></form>
-    <details class="box">
-      <summary>Cómo medir tu placa</summary>
-      <ol>
-        <li>Ancho y alto de la placa, de borde a borde.</li>
-        <li>Huecos del 8: ancho y alto por dentro, de LED a LED.</li>
-        <li>Del borde de arriba al primer LED del hueco superior; igual abajo.</li>
-        <li>Esquina libre: desde la esquina hasta donde empiezan los LED, en horizontal y en vertical.</li>
-        <li>Altura de los LED: cuánto sobresalen de la placa (con pie de rey).</li>
-        <li>Centro de cada agujero de tornillo medido desde los bordes.</li>
-        <li>Para comprobar, carga en «Plano con medidas» una foto de frente recortada justo al borde de la placa.</li>
-      </ol>
+
+    <div class="box">
+      <h2><em>1</em> La placa</h2>
+      <p class="sub">Lo único seguro: el borde. La orilla se hace con estas dos medidas.</p>
+      <div class="row"><label for="f-W">Ancho</label><span class="num"><input id="f-W" data-k="W" type="number" inputmode="decimal" step="0.5"><i>mm</i></span></div>
+      <div class="row"><label for="f-H">Alto</label><span class="num"><input id="f-H" data-k="H" type="number" inputmode="decimal" step="0.5"><i>mm</i></span></div>
+      <div class="row"><label for="f-ledH">Altura de los LED sobre la placa</label><span class="num"><input id="f-ledH" data-k="ledH" type="number" inputmode="decimal" step="0.5"><i>mm</i></span></div>
+      <div class="row sel"><label for="f-base">Dónde están los LED</label><select id="f-base" data-k="base"><option value="d12">Diseño del 12″</option><option value="custom">Mi lista (CSV)</option><option value="none">No lo sé</option></select></div>
+      <div id="ledsBox" hidden>
+        <textarea id="f-leds" data-k="leds" spellcheck="false" aria-label="Centros de los LED, x y en mm"></textarea>
+        <div class="tools"><span id="ledCount"></span><label class="btn sm" style="display:flex;align-items:center">Cargar CSV<input type="file" id="csv" accept=".csv,.txt" hidden></label></div>
+      </div>
+    </div>
+
+    <div class="box">
+      <h2><em>2</em> Los huecos del 8</h2>
+      <p class="sub">Donde van los centros. Marca el hueco de LED a LED; la página deja la holgura.</p>
+      <div class="seg" role="group" aria-label="Cómo ubicar los huecos"><button type="button" data-ring="auto">Automático</button><button type="button" data-ring="photo">Con foto</button><button type="button" data-ring="manual">Con medidas</button></div>
+      <div id="rAuto"><p class="note" id="autoNote"></p></div>
+      <div id="rPhoto" hidden>
+        <ol class="steps"><li>Toma una foto de frente a la placa, que se vea entera.</li><li>Cárgala y toca sus 4 esquinas.</li><li>Arrastra los rectángulos verdes al borde de los LED de cada hueco.</li></ol>
+        <div class="tools"><label class="btn sm primary" style="display:flex;align-items:center">Cargar foto<input type="file" id="photo" accept="image/*" hidden></label><button class="btn sm" id="repick" type="button" hidden>Marcar esquinas otra vez</button><button class="btn sm" id="dropPhoto" type="button" hidden>Quitar foto</button></div>
+      </div>
+      <div id="rManual" hidden>
+        <svg class="mini" viewBox="0 0 120 150" aria-hidden="true"><rect x="10" y="5" width="100" height="140" fill="#15161a"/><rect x="35" y="22" width="50" height="45" fill="none" stroke="#6dff94" stroke-dasharray="3 2"/><rect x="35" y="83" width="50" height="45" fill="none" stroke="#6dff94" stroke-dasharray="3 2"/><path d="M10 44.5H35M60 5V22M85 44.5H110" stroke="#ff8f45"/><text x="22" y="41" fill="#ffb98f" font-size="8" text-anchor="middle">izq.</text><text x="66" y="16" fill="#ffb98f" font-size="8">arriba</text><text x="97" y="41" fill="#ffb98f" font-size="8" text-anchor="middle">der.</text></svg>
+        <p class="note" style="margin-top:0">Desde el borde izquierdo y desde el borde de arriba de la placa, hasta el borde de los LED del hueco.</p>
+        <h3 style="font-size:14px;margin:10px 0 0">Hueco de arriba</h3>
+        <div class="row"><label for="f-uL">Izquierda</label><span class="num"><input id="f-uL" data-k="uL" type="number" inputmode="decimal" step="0.5"><i>mm</i></span></div>
+        <div class="row"><label for="f-uR">Derecha</label><span class="num"><input id="f-uR" data-k="uR" type="number" inputmode="decimal" step="0.5"><i>mm</i></span></div>
+        <div class="row"><label for="f-uT">Arriba</label><span class="num"><input id="f-uT" data-k="uT" type="number" inputmode="decimal" step="0.5"><i>mm</i></span></div>
+        <div class="row"><label for="f-uB">Abajo</label><span class="num"><input id="f-uB" data-k="uB" type="number" inputmode="decimal" step="0.5"><i>mm</i></span></div>
+        <h3 style="font-size:14px;margin:10px 0 0">Hueco de abajo</h3>
+        <div class="row"><label for="f-lL">Izquierda</label><span class="num"><input id="f-lL" data-k="lL" type="number" inputmode="decimal" step="0.5"><i>mm</i></span></div>
+        <div class="row"><label for="f-lR">Derecha</label><span class="num"><input id="f-lR" data-k="lR" type="number" inputmode="decimal" step="0.5"><i>mm</i></span></div>
+        <div class="row"><label for="f-lT">Arriba</label><span class="num"><input id="f-lT" data-k="lT" type="number" inputmode="decimal" step="0.5"><i>mm</i></span></div>
+        <div class="row"><label for="f-lB">Abajo</label><span class="num"><input id="f-lB" data-k="lB" type="number" inputmode="decimal" step="0.5"><i>mm</i></span></div>
+      </div>
+      <div class="row"><label for="f-tolC">Holgura entre los centros y los LED</label><span class="num"><input id="f-tolC" data-k="tolC" type="number" inputmode="decimal" step="0.5"><i>mm</i></span></div>
+      <div class="row sel"><label for="f-cstyle">Forma de los centros</label><select id="f-cstyle" data-k="cstyle"><option value="round">Esquinas redondas</option><option value="cham">Esquinas ochavadas</option></select></div>
+    </div>
+
+    <div class="box">
+      <h2><em>3</em> Cómo se sujeta</h2>
+      <div class="cards" role="radiogroup" aria-label="Fijación de la orilla">
+        <label><input type="radio" name="mount" value="L" data-k="mount"><b>Escuadras en L</b>Se atornillan a la lámina; no dependen de ninguna medida.</label>
+        <label><input type="radio" name="mount" value="holes" data-k="mount"><b>Tornillos en esquinas</b>Usa los agujeros de la placa.</label>
+        <label><input type="radio" name="mount" value="both" data-k="mount"><b>Las dos</b>Lo más firme.</label>
+        <label><input type="radio" name="mount" value="glue" data-k="mount"><b>Sin tornillos</b>Silicón o cinta VHB.</label>
+      </div>
+      <label class="cb"><input type="checkbox" id="f-cScrew" data-k="cScrew"> Atornillar los centros a la placa</label>
+      <div class="row sel"><label for="f-holesMode">Agujeros de la placa</label><select id="f-holesMode" data-k="holesMode"><option value="d12">Los del 12″</option><option value="custom">Los míos</option></select></div>
+      <div id="holesBox" hidden><textarea id="f-holes" data-k="holes" spellcheck="false" aria-label="Agujeros de la placa, x y en mm"></textarea><p class="note">Un agujero por línea: x, y en mm. También puedes arrastrarlos en «Plano y foto».</p></div>
+    </div>
+
+    <div class="box">
+      <h2><em>4</em> Protección</h2>
+      <div class="row sel"><label for="f-ball">Pelota que más llega</label><select id="f-ball" data-k="ball"></select></div>
+      <div class="row"><label for="f-h">Altura del protector sobre la placa</label><span class="num"><input id="f-h" data-k="h" type="number" inputmode="decimal" step="0.5"><i>mm</i></span></div>
+      <p class="note" id="protNote"></p>
+      <div class="tools"><button class="btn sm" id="minH" type="button">Usar la altura mínima segura</button></div>
+    </div>
+
+    <div class="box">
+      <h2><em>5</em> Impresión</h2>
+      <div class="row sel"><label for="f-mat">Material</label><select id="f-mat" data-k="mat"><option value="petg">PETG</option><option value="asa">ASA</option><option value="pla">PLA (solo interior)</option></select></div>
+      <label class="cb"><input type="checkbox" id="f-acc" data-k="acc"> Frente de otro color con el AMS lite</label>
+      <div class="row" id="accRow" hidden><label for="f-accCol">Color del frente (vista)</label><input type="color" id="f-accCol" data-k="accCol" style="width:100%;height:40px;border:1px solid var(--line);border-radius:9px;background:var(--bg)"></div>
+      <div class="row"><label for="f-bed">Tamaño de la cama</label><span class="num"><input id="f-bed" data-k="bed" type="number" inputmode="decimal" step="1"><i>mm</i></span></div>
+    </div>
+
+    <details class="box" id="adv">
+      <summary>Ajustes finos</summary>
+      <div id="advBody"></div>
     </details>
+
     <details class="box">
-      <summary>Cómo imprimirlo</summary>
-      <ul>
-        <li>PETG o ASA: aguantan sol y calor. El PLA se deforma afuera.</li>
-        <li>Los STL ya vienen boca abajo (la cara del frente sobre la cama): sin soportes.</li>
-        <li>3 a 4 paredes, 20 % de relleno gyroid, capa de 0.2 mm.</li>
-        <li>Las dos piezas se unen con un corte a 45°; el tornillo lateral atraviesa la unión y las aprieta.</li>
-        <li>Tornillos M3 más largos que los actuales: material bajo la cabeza + placa + lámina del rótulo.</li>
-      </ul>
+      <summary>Cómo imprimir y armar</summary>
+      <ol>
+        <li>Imprime en PETG o ASA negro, 4 paredes y 15 % de relleno, capa de 0.2 mm. Los STL ya vienen boca abajo (el frente sobre la cama): no llevan soportes.</li>
+        <li>Si activaste el frente de color: en Bambu Studio selecciona juntos el .stl de la pieza y su «_frente», acepta cargarlos como un solo objeto y ponle el otro filamento a la parte del frente. Solo cambia de color una vez.</li>
+        <li>La orilla sale en partes: mete un trozo de filamento de 1.75 mm en cada par de agujeros de la unión y pégalas.</li>
+        <li>Mete la orilla alrededor de la placa. Con escuadras, taladra la lámina en su lugar y atornilla.</li>
+        <li>Pon los centros y atorníllalos con arandela; el agujero va holgado para absorber el error de medida. Sin tornillos, usa cinta VHB.</li>
+      </ol>
     </details>
   </aside>
 </main>
 <script type="module">
 {
-// ===== Geometría del protector (coordenadas del plano: x→derecha, y↓ desde el borde superior, mm) =====
+// ===== Protector minimalista v4: orilla por fuera de la placa + centros del 8 (mm, x→ derecha, y↓ desde arriba) =====
+const LED12 = "60.0, 4.4\n83.9, 4.3\n96.4, 4.2\n108.9, 4.3\n120.6, 4.2\n132.8, 4.3\n72.4, 4.5\n47.7, 9.3\n144.8, 9.2\n36.4, 14.0\n59.6, 13.8\n71.9, 13.7\n84.3, 13.8\n96.3, 13.9\n108.6, 13.6\n120.8, 13.7\n133.0, 13.5\n155.8, 13.6\n47.2, 19.2\n144.8, 18.8\n59.7, 23.4\n71.9, 23.3\n84.0, 23.2\n96.2, 23.2\n108.6, 23.5\n120.6, 23.0\n133.0, 23.3\n26.1, 24.3\n166.0, 23.9\n161.4, 34.1\n171.6, 34.3\n20.9, 35.4\n30.8, 35.4\n156.5, 46.1\n166.3, 46.2\n15.8, 47.5\n25.9, 47.3\n36.0, 47.3\n176.4, 46.5\n156.6, 58.1\n166.9, 58.1\n176.7, 58.5\n15.4, 59.4\n25.4, 59.3\n35.6, 59.6\n156.6, 69.7\n166.6, 69.7\n176.8, 70.5\n15.0, 71.3\n25.6, 71.5\n35.6, 71.2\n167.1, 82.3\n15.0, 83.4\n25.0, 83.4\n157.0, 82.6\n176.9, 82.7\n35.5, 83.8\n156.6, 94.7\n166.7, 94.7\n177.0, 94.9\n15.0, 95.6\n35.7, 96.1\n25.5, 96.7\n15.0, 106.6\n156.9, 107.1\n167.2, 106.8\n177.3, 107.2\n25.1, 108.1\n35.3, 108.3\n156.8, 119.3\n166.9, 119.1\n177.0, 119.3\n14.9, 119.6\n25.5, 120.4\n35.9, 120.3\n161.9, 131.7\n172.0, 131.7\n30.6, 133.3\n20.5, 135.0\n59.8, 143.5\n97.6, 143.4\n121.1, 143.2\n133.3, 143.4\n166.9, 142.8\n25.7, 144.4\n72.2, 144.0\n84.5, 143.7\n109.5, 143.5\n145.6, 148.4\n47.5, 149.3\n121.2, 153.4\n133.3, 153.2\n156.6, 153.4\n36.5, 154.0\n59.7, 153.9\n72.0, 153.8\n84.6, 153.6\n97.0, 153.6\n108.9, 153.6\n145.4, 158.5\n46.8, 159.7\n166.9, 163.1\n59.1, 164.1\n71.8, 164.1\n84.6, 164.0\n96.7, 163.8\n108.8, 163.5\n120.9, 163.7\n133.1, 163.6\n25.8, 164.8\n161.9, 173.4\n20.7, 175.3\n171.8, 174.7\n31.1, 176.0\n156.6, 186.8\n167.2, 187.0\n177.2, 186.9\n15.8, 188.0\n25.9, 188.2\n36.2, 187.7\n157.1, 199.0\n166.9, 199.3\n177.2, 199.1\n15.9, 200.2\n26.0, 200.4\n36.3, 200.4\n156.5, 211.4\n166.7, 211.3\n176.7, 211.4\n15.7, 212.6\n25.7, 212.9\n35.9, 213.1\n166.9, 222.8\n176.8, 223.4\n156.8, 223.5\n15.7, 224.8\n25.7, 224.9\n35.9, 225.1\n156.6, 235.6\n166.6, 235.5\n176.7, 235.7\n15.9, 237.1\n25.9, 237.4\n36.2, 237.3\n156.6, 247.7\n166.7, 247.6\n176.4, 247.6\n16.0, 249.3\n26.1, 249.5\n36.2, 249.5\n166.6, 259.4\n156.5, 259.6\n176.2, 259.8\n16.0, 261.2\n36.1, 261.4\n25.8, 261.6\n161.5, 271.5\n171.2, 271.8\n21.5, 273.6\n31.2, 273.7\n85.3, 283.4\n97.5, 283.2\n109.8, 283.0\n122.0, 282.9\n134.1, 282.5\n166.3, 282.6\n26.5, 283.9\n60.8, 283.6\n72.9, 283.5\n146.2, 288.2\n48.7, 288.7\n134.1, 292.4\n60.8, 293.2\n85.4, 293.3\n97.2, 293.2\n109.6, 292.9\n121.7, 292.7\n156.0, 292.6\n36.9, 293.9\n73.0, 293.5\n145.7, 297.5\n48.6, 298.8\n121.3, 302.5\n133.2, 302.3\n60.8, 302.9\n72.7, 302.9\n85.0, 302.9\n97.0, 302.8\n109.2, 302.5";
+const HOLES12 = "15, 9\n176, 10\n100, 123\n101, 195\n176, 154\n15, 281\n177, 296";
+const BALLS = {futbol: ['Fútbol, 22 cm', 220], futsal: ['Fútbol sala, 20 cm', 200], basket: ['Baloncesto, 24 cm', 240], voley: ['Voleibol, 21 cm', 210], beis: ['Béisbol o softbol, 7.5 cm', 75], tenis: ['Tenis, 6.7 cm', 67]};
 const DEF = {
-  W:190, H:320, ww:113, wh1:115, wh2:115, yT:25, yB:25, cw:35, ch:25, ledH:10, cl:2,
-  h:20, fw:6, ext:4, sw:8, rw:8, pat:'x', iw:6, diagC:true, diagM:true,
-  bridge:true, bw:6, bt:5, bOff:0, rad:1.5,
-  hd:3.5, hbd:7, hfl:5, hx:11, hy:10, mL:false, mR:true, mx:11, my:160, cU:true, cL:true, cd:38, bd:12,
-  bed:256, split:'auto', mat:'petg'
+  name: 'Dígito 12" · placa 19 × 32', W: 190, H: 320, ledH: 12, ledD: 5, base: 'd12', leds: '', holesMode: 'd12', holes: '',
+  ringMode: 'auto', ringUI: 'auto', tolC: 12, uL: 38.5, uT: 26, uR: 154, uB: 140.7, lL: 38.8, lT: 166.6, lR: 154, lB: 280.4,
+  cstyle: 'round', cr: 10, wr: 4, cen: true, spine: true, jx: false, hc: 2,
+  h: 22, t: 4, gap: 1, drop: 2, cc: 10, rr: 3, fch: 0.8, acc: false, accT: 0.6, accCol: '#ff5a14',
+  mount: 'L', cScrew: true, hd: 4.5, tolH: 1.5, hbd: 13, hfl: 4, nT: 2, nB: 2, nL: 0, nR: 0, Lf: 14, Lw: 16, ft: 3,
+  ball: 'futbol', imp: 4, bed: 256, mat: 'petg', split: 'auto', photo: ''
 };
 
+function parsePts(s) {
+  const lines = String(s || '').split(/\r?\n|;/).map(l => l.trim()).filter(Boolean);
+  let ix = 0, iy = 1; const out = [];
+  for (const l of lines) {
+    const cells = l.split(/[,\t ]+/);
+    if (!/\d/.test(l)) { const c = cells.map(v => v.toLowerCase()); const a = c.findIndex(v => /^x/.test(v)), b = c.findIndex(v => /^y/.test(v)); if (a >= 0 && b >= 0) { ix = a; iy = b; } continue; }
+    const n = cells.map(Number); let x = n[ix], y = n[iy];
+    if (!isFinite(x) || !isFinite(y)) { const nums = (l.match(/-?\d+(?:\.\d+)?/g) || []).map(Number); x = nums[0]; y = nums[1]; }
+    if (isFinite(x) && isFinite(y)) out.push([x, y]);
+  }
+  return out;
+}
+const r1 = v => Math.round(v * 10) / 10;
+
+// Huecos del 8 (de borde de LED a borde de LED) a partir de la lista de LED
+function autoWindows(leds, W, H, rL) {
+  if (leds.length < 20) return null;
+  const gap = arr => { arr.sort((a, b) => a - b); let best = [0, 0, -1]; for (let i = 1; i < arr.length; i++) if (arr[i] - arr[i - 1] > best[2]) best = [arr[i - 1], arr[i], arr[i] - arr[i - 1]]; return best; };
+  const mid = leds.filter(([x]) => x > W * .3 && x < W * .7).map(l => l[1]);
+  const [ya, yb] = gap(mid.filter(y => y < H * .6)), [yc, yd] = gap(mid.filter(y => y > H * .4));
+  const xr = (y0, y1) => gap(leds.filter(([, y]) => y > y0 + 10 && y < y1 - 10).map(l => l[0]));
+  const [xa, xb] = xr(ya, yb), [xc, xd] = xr(yc, yd);
+  if (!(yb > ya + 30 && yd > yc + 30 && xb > xa + 30 && xd > xc + 30)) return null;
+  return {U: [xa + rL, ya + rL, xb - rL, yb - rL].map(r1), L: [xc + rL, yc + rL, xd - rL, yd - rL].map(r1)};
+}
+
+// LED, agujeros y huecos efectivos según el modo
+function resolveDigit(p) {
+  const sx = p.W / 190, sy = p.H / 320;
+  const leds = p.base === 'd12' ? parsePts(LED12).map(([x, y]) => [r1(x * sx), r1(y * sy)]) : p.base === 'custom' ? parsePts(p.leds) : [];
+  const holes = p.holesMode !== 'custom' ? parsePts(HOLES12).map(([x, y]) => [r1(x * sx), r1(y * sy)]) : parsePts(p.holes);
+  const aw = p.ringMode === 'auto' ? autoWindows(leds, p.W, p.H, p.ledD / 2) : null;
+  const win = aw || {U: [p.uL, p.uT, p.uR, p.uB], L: [p.lL, p.lT, p.lR, p.lB]};
+  return {leds, holes, win, auto: !!aw};
+}
+
 function buildProtector(w, p) {
-  const {Manifold:M, CrossSection:CS} = w;
+  const {Manifold: M, CrossSection: CS} = w;
   const T = []; const k = o => (T.push(o), o);
-  const {W, H, cl} = p, e = p.ext;
-  const Y = y => H - y;
+  const {W, H} = p, Y = y => H - y, warn = [], rL = p.ledD / 2;
+  const {leds, holes, win, auto} = resolveDigit(p);
+  if (p.ringMode === 'auto' && !auto) warn.push('No hay posiciones de LED para ubicar los centros solos: márcalos con la foto o con medidas.');
   const rect = (x0, y0, x1, y1) => {
     const xa = Math.min(x0, x1), xb = Math.max(x0, x1), ya = Math.min(Y(y0), Y(y1)), yb = Math.max(Y(y0), Y(y1));
     if (xb - xa < 0.05 || yb - ya < 0.05) return null;
     return k(k(CS.square([xb - xa, yb - ya])).translate([xa, ya]));
   };
-  const circ = (x, y, r) => k(k(CS.circle(r, 40)).translate([x, Y(y)]));
-  const bar = (x0, y0, x1, y1, wd) => k(CS.hull([circ(x0, y0, wd / 2), circ(x1, y1, wd / 2)]));
-  const U = {x0: W/2 - p.ww/2 + cl, x1: W/2 + p.ww/2 - cl, y0: p.yT + cl, y1: p.yT + p.wh1 - cl};
-  const L = {x0: U.x0, x1: U.x1, y0: H - p.yB - p.wh2 + cl, y1: H - p.yB - cl};
-  const ys = (U.y1 + L.y0) / 2;
-  const warn = [];
+  const circ = (x, y, r, n = 48) => k(k(CS.circle(r, n)).translate([x, Y(y)]));
+  const bar = (x0, y0, x1, y1, wd) => k(CS.hull([circ(x0, y0, wd / 2, 24), circ(x1, y1, wd / 2, 24)]));
+  const poly = pts => { const q = pts.map(([x, y]) => [x, Y(y)]); let a = 0; for (let i = 0; i < q.length; i++) { const [x1, y1] = q[i], [x2, y2] = q[(i + 1) % q.length]; a += x1 * y2 - x2 * y1; } return k(CS.ofPolygons([a < 0 ? q.reverse() : q])); };
+  const rrect = (x0, y0, x1, y1, r) => { r = Math.max(.2, Math.min(r, (x1 - x0) / 2 - .01, (y1 - y0) / 2 - .01)); return k(CS.hull([circ(x0 + r, y0 + r, r), circ(x1 - r, y0 + r, r), circ(x0 + r, y1 - r, r), circ(x1 - r, y1 - r, r)])); };
+  const crect = (x0, y0, x1, y1, c) => { c = Math.max(0, Math.min(c, (x1 - x0) / 2 - .01, (y1 - y0) / 2 - .01)); return c < .05 ? rect(x0, y0, x1, y1) : poly([[x0 + c, y0], [x1 - c, y0], [x1, y0 + c], [x1, y1 - c], [x1 - c, y1], [x0 + c, y1], [x0, y1 - c], [x0, y0 + c]]); };
+  const U = (...a) => { const v = a.flat().filter(Boolean); return v.length ? k(CS.union(v)) : null; };
+  const slab = (S, z0, z1) => S && z1 - z0 > .01 ? k(k(S.extrude(z1 - z0)).translate([0, 0, z0])) : null;
+  const fch = Math.max(0, Math.min(p.fch, 2)), nCh = fch > .05 ? Math.max(1, Math.round(fch / .2)) : 0, zT = p.h - fch;
+  const front = S => { const out = []; for (let i = 1; i <= nCh; i++) { const s = k(S.offset(-fch * i / nCh, 'Miter')); if (s.isEmpty()) break; out.push(slab(s, zT + fch * (i - 1) / nCh - .002, zT + fch * i / nCh)); } return out; };
+  const MU = a => { const v = a.flat().filter(Boolean); return v.length ? k(M.union(v)) : null; };
+  const polysYd = cs => cs ? cs.toPolygons().map(P => P.map(([x, y]) => [x, H - y])) : [];
+  const hr = (p.hd + 2 * p.tolH) / 2, useHoles = p.mount === 'holes' || p.mount === 'both', useL = p.mount === 'L' || p.mount === 'both';
+  const cuts = [], used = [];
+  const screw = (x, y, zTop, zFloor, zBot) => { const yy = Y(y);
+    cuts.push(k(k(M.cylinder(zTop - zBot + 2, hr, hr, 32)).translate([x, yy, zBot - 1])));
+    if (p.hbd > 2 * hr && zFloor < zTop) { const dz = p.hbd / 2 - hr;
+      cuts.push(k(k(M.cylinder(dz + .01, hr, p.hbd / 2, 40)).translate([x, yy, zFloor])));
+      cuts.push(k(k(M.cylinder(zTop - zFloor + 1, p.hbd / 2, p.hbd / 2, 40)).translate([x, yy, zFloor + dz]))); } };
+  const g = p.gap, t = p.t, fit = (a, b) => Math.max(a, b) <= p.bed && Math.min(a, b) <= p.bed;
 
-  // Agujeros (y↓)
-  const holes = [[p.hx, p.hy, 'c'], [W - p.hx, p.hy, 'c'], [p.hx, H - p.hy, 'c'], [W - p.hx, H - p.hy, 'c']];
-  if (p.mL) holes.push([p.mx, p.my, 'm']);
-  if (p.mR) holes.push([W - p.mx, p.my, 'm']);
-  const hU = p.cU ? [W/2, ys - p.cd, 'i'] : null, hL = p.cL ? [W/2, ys + p.cd, 'i'] : null;
-  if (hU) holes.push(hU); if (hL) holes.push(hL);
+  // ---------- 1. Orilla por fuera de la placa ----------
+  const ring2D = k(rrect(-g - t, -g - t, W + g + t, H + g + t, p.rr).subtract(rect(-g, -g, W + g, H + g)));
+  const tris = [], cornerInfo = [];
+  for (const [cx, cy, sx, sy] of [[0, 0, 1, 1], [W, 0, -1, 1], [0, H, 1, -1], [W, H, -1, -1]]) {
+    let s = p.cc, hole = null;
+    if (useHoles) {
+      const sz = d => Math.max(p.cc, d + Math.SQRT2 * (Math.max(p.hbd / 2, hr) + 1.5));
+      const okLeds = s2 => leds.every(([x, y]) => (sx * (x - cx) + sy * (y - cy) - s2) / Math.SQRT2 >= rL + 4);
+      const cand = holes.map(h => [h, Math.abs(h[0] - cx) + Math.abs(h[1] - cy)]).filter(([, d]) => d <= Math.min(W, H) * .26 && okLeds(sz(d))).sort((a, b) => a[1] - b[1])[0];
+      if (cand) { hole = cand[0]; s = sz(cand[1]); }
+    }
+    if (s > .5) tris.push(poly([[cx - sx * g, cy - sy * g], [cx + sx * s, cy - sy * g], [cx - sx * g, cy + sy * s]]));
+    cornerInfo.push({hole});
+    if (hole) { screw(hole[0], hole[1], p.h, Math.min(p.hfl, p.h - 3), 0); used.push([...hole, 'esquina']); }
+  }
+  const tri2D = U(tris), rimTop = U(ring2D, tri2D);
+  if (useHoles && cornerInfo.some(c => !c.hole)) warn.push(`${cornerInfo.filter(c => !c.hole).length} esquina(s) de la orilla sin agujero de la placa cerca${useL ? '' : '; agrega escuadras o pégala con silicón'}.`);
 
-  const parts = [];
-  // 1. Marco exterior
-  parts.push(k(rect(-e, -e, W + e, H + e).subtract(rect(p.fw, p.fw, W - p.fw, H - p.fw))));
-  // 2. Esquinas
-  const cx = p.cw - cl, cy = p.ch - cl;
-  parts.push(rect(-e, -e, cx, cy), rect(W - cx, -e, W + e, cy), rect(-e, H - cy, cx, H + e), rect(W - cx, H - cy, W + e, H + e));
-  // 3. Islas
-  const island = (R, hole) => {
-    const out = rect(R.x0, R.y0, R.x1, R.y1); if (!out) return;
-    const ip = [];
-    if (p.pat === 'solid') ip.push(out);
-    else {
-      const inn = rect(R.x0 + p.rw, R.y0 + p.rw, R.x1 - p.rw, R.y1 - p.rw);
-      ip.push(inn ? k(out.subtract(inn)) : out);
-      const mx = (R.x0 + R.x1) / 2, my = (R.y0 + R.y1) / 2;
-      if (p.pat === 'x' || p.pat === 'star') ip.push(bar(R.x0, R.y0, R.x1, R.y1, p.iw), bar(R.x1, R.y0, R.x0, R.y1, p.iw));
-      if (p.pat === 'plus' || p.pat === 'star') ip.push(bar(mx, R.y0, mx, R.y1, p.iw), bar(R.x0, my, R.x1, my, p.iw));
-      if (hole) {
-        if (p.pat === 'ring') { const ty = Math.abs(hole[1] - R.y0) < Math.abs(hole[1] - R.y1) ? R.y0 : R.y1; ip.push(bar(hole[0], hole[1], hole[0], ty, p.iw)); }
-        else ip.push(bar(hole[0], hole[1], mx, my, p.iw));
+  // División de la orilla para que quepa en la cama (cortes rectos con pasadores de filamento)
+  const extW = W + 2 * (g + t) + (useL ? (p.nL > 0) * p.Lf + (p.nR > 0) * p.Lf : 0), extH = H + 2 * (g + t) + (useL ? (p.nT > 0) * p.Lf + (p.nB > 0) * p.Lf : 0);
+  let nx = 1, ny = 1;
+  if (p.split !== '1') { const opts = [[1, 1], [1, 2], [2, 1], [2, 2], [1, 3], [2, 3], [1, 4], [2, 4]]; [nx, ny] = opts.find(([a, b]) => fit(extW / a + 2, extH / b + 2)) || [2, 4]; }
+  const xc = nx === 2 ? [W / 2] : [], yc = Array.from({length: ny - 1}, (_, j) => H * (j + 1) / ny);
+  const avoid = (v, cl) => { for (const c of cl) if (Math.abs(v - c) < p.Lw / 2 + 6) return c + Math.sign(v - c || 1) * (p.Lw / 2 + 6); return v; };
+
+  let rim = MU([slab(ring2D, -p.drop, zT), slab(tri2D, 0, zT), front(rimTop)]);
+  // Escuadras en L (refuerzo a 45°, se imprimen sin soportes)
+  const brackets = [];
+  if (useL) {
+    const z0 = -p.drop + p.ft, add = [];
+    const sides = [[p.nT, [0, -1], i => [avoid(W * (i + 1) / (p.nT + 1), xc), -g - t]], [p.nB, [0, 1], i => [avoid(W * (i + 1) / (p.nB + 1), xc), H + g + t]],
+      [p.nL, [-1, 0], i => [-g - t, avoid(H * (i + 1) / (p.nL + 1), yc)]], [p.nR, [1, 0], i => [W + g + t, avoid(H * (i + 1) / (p.nR + 1), yc)]]];
+    for (const [n, d, pos] of sides) for (let i = 0; i < n; i++) {
+      const [px, py] = pos(i), o = [d[0], -d[1]], tv = [Math.abs(d[1]), Math.abs(d[0])], P = [px, Y(py)], hw = p.Lw / 2, b0 = -Math.min(1.5, t - .5);
+      const pt = (a, b, z) => [P[0] + tv[0] * a + o[0] * b, P[1] + tv[1] * a + o[1] * b, z];
+      add.push(k(M.hull([-hw, hw].flatMap(a => [b0, p.Lf].flatMap(b => [-p.drop, z0].map(z => pt(a, b, z)))))));
+      add.push(k(k(M.hull([-hw, hw].flatMap(a => [pt(a, b0, z0), pt(a, p.Lf, z0), pt(a, b0, z0 + p.Lf - b0)]))).trimByPlane([0, 0, -1], -(p.h - 1))));
+      const hb = Math.max(p.Lf - Math.max(p.hbd / 2 + 1, 5.5), 3), c = pt(0, hb, 0);
+      cuts.push(k(k(M.cylinder(p.h + p.drop + 2, p.hd / 2 + .25, p.hd / 2 + .25, 32)).translate([c[0], c[1], -p.drop - 1])));
+      cuts.push(k(k(M.cylinder(p.h + 2, p.hbd / 2, p.hbd / 2, 40)).translate([c[0], c[1], z0])));
+      const c1 = pt(-hw, 0, 0), c2 = pt(hw, p.Lf, 0);
+      brackets.push({r: [Math.min(c1[0], c2[0]), H - Math.max(c1[1], c2[1]), Math.max(c1[0], c2[0]), H - Math.min(c1[1], c2[1])], hole: [c[0], H - c[1]]});
+    }
+    if (add.length) rim = k(rim.add(MU(add)));
+  }
+  // Pasadores: agujeros de 1.9 mm para un trozo de filamento de 1.75 mm en cada corte
+  const pins = [];
+  if (t >= 3.4) {
+    const zs = [-p.drop + (p.h + p.drop) * .3, -p.drop + (p.h + p.drop) * .7];
+    for (const yv of yc) for (const xw of [-g - t / 2, W + g + t / 2]) for (const z of zs) pins.push(k(k(k(M.cylinder(16, .95, .95, 16)).rotate([90, 0, 0])).translate([xw, Y(yv) + 8, z])));
+    for (const xv of xc) for (const yw of [-g - t / 2, H + g + t / 2]) for (const z of zs) pins.push(k(k(k(M.cylinder(16, .95, .95, 16)).rotate([0, 90, 0])).translate([xv - 8, Y(yw), z])));
+  } else if (nx * ny > 1) warn.push('La orilla es muy delgada para pasadores: pega las piezas a tope.');
+
+  // ---------- 2. Centros dentro de los huecos del 8 ----------
+  const rings = [], parts = [];
+  let cen2D = null, spine = null, cen = null, sp2D = null; const jbars = [];
+  if (p.cen) {
+    for (const [key, wv] of [['arriba', win.U], ['abajo', win.L]]) {
+      const [x0, y0, x1, y1] = [wv[0] + p.tolC, wv[1] + p.tolC, wv[2] - p.tolC, wv[3] - p.tolC];
+      if (x1 - x0 < 2 * p.wr + 8 || y1 - y0 < 2 * p.wr + 8) { warn.push(`El hueco de ${key} es muy chico para esa holgura: baja la holgura a los LED.`); continue; }
+      const sh = p.cstyle === 'cham' ? crect : rrect, ci = p.cstyle === 'cham' ? Math.max(0, p.cr - p.wr * (Math.SQRT2 - 1)) : Math.max(.5, p.cr - p.wr);
+      parts.push(k(sh(x0, y0, x1, y1, p.cr).subtract(sh(x0 + p.wr, y0 + p.wr, x1 - p.wr, y1 - p.wr, ci))));
+      rings.push({x0, y0, x1, y1, key, fill: sh(x0, y0, x1, y1, p.cr)});
+    }
+    const inR = ([x, y]) => rings.find(R => x > R.x0 - 4 && x < R.x1 + 4 && y > R.y0 - 4 && y < R.y1 + 4);
+    const ch = p.cScrew ? holes.filter(inR) : [];
+    for (const hh of ch) {
+      const [x, y] = hh, R = inR(hh), br = Math.max(p.hbd / 2, hr) + 1.6;
+      parts.push(circ(x, y, br));
+      const ds = [[y - R.y0, x, R.y0 + p.wr / 2], [R.y1 - y, x, R.y1 - p.wr / 2], [x - R.x0, R.x0 + p.wr / 2, y], [R.x1 - x, R.x1 - p.wr / 2, y]].sort((a, b) => a[0] - b[0])[0];
+      if (ds[0] > br - p.wr) parts.push(bar(x, y, ds[1], ds[2], p.wr));
+      screw(x, y, p.h, Math.min(p.hfl, p.h - 3), 0); used.push([x, y, 'centro']);
+    }
+    if (p.cScrew && rings.length && !ch.length) warn.push('Ningún agujero de la placa cae dentro de los centros: pégalos con cinta doble cara VHB o agrega el agujero.');
+    cen2D = U(parts);
+    const zb = p.ledH + p.hc;
+    if (p.spine && rings.length === 2) {
+      if (zb > p.h - 2.5) warn.push(`El puente entre los centros no cabe: necesita al menos ${(zb + 2.5).toFixed(1)} mm de altura total.`);
+      else {
+        const tx = ch.length ? ch.reduce((s, h) => s + h[0], 0) / ch.length : (rings[0].x0 + rings[0].x1 + rings[1].x0 + rings[1].x1) / 4, cols = [];
+        for (const x of leds.filter(([, y]) => y > rings[0].y1 && y < rings[1].y0).map(l => l[0]).sort((a, b) => a - b)) { const c = cols[cols.length - 1]; if (c && x - c[c.length - 1] < 3) c.push(x); else cols.push([x]); }
+        const mids = cols.map(c => c.reduce((a, b) => a + b) / c.length), gaps = mids.slice(1).map((m, i) => (m + mids[i]) / 2).filter(m => Math.abs(m - tx) < 15).sort((a, b) => Math.abs(a - tx) - Math.abs(b - tx));
+        const sx = gaps.length ? gaps[0] : tx;
+        spine = [sx - p.wr / 2, rings[0].y1 - p.wr, sx + p.wr / 2, rings[1].y0 + p.wr, zb];
+        sp2D = rect(spine[0], spine[1], spine[2], spine[3]);
       }
     }
-    if (hole) ip.push(circ(hole[0], hole[1], p.bd / 2));
-    parts.push(k(k(CS.union(ip)).intersect(out)));
-  };
-  island(U, hU); island(L, hL);
-  // 4. Diagonales por los espacios entre segmentos
-  const s2 = p.sw / 2;
-  if (p.diagC) {
-    parts.push(bar(cx - s2, cy - s2, U.x0 + s2, U.y0 + s2, p.sw), bar(W - cx + s2, cy - s2, U.x1 - s2, U.y0 + s2, p.sw));
-    parts.push(bar(cx - s2, H - cy + s2, L.x0 + s2, L.y1 - s2, p.sw), bar(W - cx + s2, H - cy + s2, L.x1 - s2, L.y1 - s2, p.sw));
-  }
-  if (p.diagM) {
-    const ox = Math.max(-e + s2, p.fw - s2);
-    for (const [sx, ix] of [[ox, U.x0 + s2], [W - ox, U.x1 - s2]]) {
-      parts.push(bar(sx, ys, ix, U.y1 - s2, p.sw), bar(sx, ys, ix, L.y0 + s2, p.sw));
+    if (p.jx && rings.length === 2 && zb <= p.h - 2.5) {
+      const ym = (rings[0].y1 + rings[1].y0) / 2, a = p.wr / 2 + p.cr * .3, [A, B] = rings;
+      for (const [xe, xu, xl] of [[-g + .4 + p.wr / 2, A.x0 + a, B.x0 + a], [W + g - .4 - p.wr / 2, A.x1 - a, B.x1 - a]]) {
+        jbars.push([xe, ym, xu, A.y1 - a], [xe, ym, xl, B.y0 + a]);
+      }
+      sp2D = U(sp2D, jbars.map(([x0, y0, x1, y1]) => bar(x0, y0, x1, y1, p.wr)));
+    }
+    if (cen2D) {
+      const top = U(cen2D, sp2D);
+      cen = MU([slab(cen2D, 0, zT), slab(sp2D, Math.min(zb, zT - .5), zT), front(top)]);
     }
   }
-  // 5. Refuerzos en tornillos
-  for (const hh of holes) if (hh[2] !== 'i') parts.push(circ(hh[0], hh[1], p.bd / 2));
+  if (cuts.length) { const C = MU(cuts); rim = k(rim.subtract(C)); if (cen) cen = k(cen.subtract(C)); }
+  if (pins.length) rim = k(rim.subtract(MU(pins)));
 
-  let R = k(k(CS.union(parts.filter(Boolean))).intersect(rect(-e, -e, W + e, H + e)));
-  if (p.rad > 0.05) R = k(k(k(k(R.offset(p.rad, 'Round')).offset(-p.rad, 'Round')).offset(-p.rad, 'Round')).offset(p.rad, 'Round'));
-
-  // Extrusión + puente central elevado
-  let solid = k(R.extrude(p.h));
-  const bz0 = p.h - p.bt;
-  if (p.bridge) {
-    const yA = U.y1 - Math.min(p.rw, U.y1 - U.y0) / 2, yB = L.y0 + Math.min(p.rw, L.y1 - L.y0) / 2;
-    const bx = W/2 + p.bOff - p.bw/2;
-    solid = k(solid.add(k(k(M.cube([p.bw, yB - yA, p.bt])).translate([bx, Y(yB), bz0]))));
-    if (bz0 - p.ledH < 1) warn.push(`El puente central queda a ${(bz0 - p.ledH).toFixed(1)} mm de las puntas de los LED: sube la altura o baja el grosor del puente.`);
+  // ---------- 3. Revisión: holgura a los LED y cuánto entra la pelota ----------
+  const fp = U(cen2D, tri2D), fpP = fp ? fp.toPolygons() : [];
+  const inP = (x, y) => { let c = false; for (const Q of fpP) for (let i = 0, j = Q.length - 1; i < Q.length; j = i++) { const a = Q[i], b = Q[j]; if ((a[1] > y) !== (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
+  const dSeg = (px, py, a, b) => { const vx = b[0] - a[0], vy = b[1] - a[1], l = vx * vx + vy * vy || 1, u = Math.max(0, Math.min(1, ((px - a[0]) * vx + (py - a[1]) * vy) / l)); return Math.hypot(px - a[0] - u * vx, py - a[1] - u * vy); };
+  let clear = Infinity, worst = null;
+  if (fpP.length) for (const [x, y] of leds) {
+    let d = Infinity; const yy = Y(y);
+    for (const Q of fpP) for (let i = 0, j = Q.length - 1; i < Q.length; j = i++) d = Math.min(d, dSeg(x, yy, Q[j], Q[i]));
+    d = (inP(x, yy) ? -d : d) - rL;
+    if (d < clear) { clear = d; worst = [x, y]; }
   }
-  // Tornillos: agujero pasante + cabeza (cónica a 45° para imprimir sin soportes)
-  const cut = [];
-  for (const [x, y] of holes) {
-    const yy = Y(y);
-    cut.push(k(k(M.cylinder(p.h + 2, p.hd / 2, p.hd / 2, 32)).translate([x, yy, -1])));
-    if (p.hfl < p.h && p.hbd > p.hd) {
-      const dz = (p.hbd - p.hd) / 2;
-      cut.push(k(k(M.cylinder(dz + 0.01, p.hd / 2, p.hbd / 2, 32)).translate([x, yy, p.hfl])));
-      cut.push(k(k(M.cylinder(p.h, p.hbd / 2, p.hbd / 2, 32)).translate([x, yy, p.hfl + dz])));
-    }
+  if (isFinite(clear) && clear < 6) warn.push(clear < 0 ? `Una pieza toca un LED cerca de (${worst[0]}, ${worst[1]}): sube la holgura o revisa el hueco.` : `Solo ${clear.toFixed(1)} mm entre una pieza y el LED (${worst[0]}, ${worst[1]}); con medidas de ±3 mm conviene 6 mm o más.`);
+  const ballR = (BALLS[p.ball] || BALLS.futbol)[1] / 2;
+  const blk = U(tri2D, cen2D, sp2D, rings.map(r => r.fill)), inner = rect(-g, -g, W + g, H + g), open = blk ? k(inner.subtract(blk)) : inner;
+  let lo = 0, hi = Math.max(W, H);
+  for (let i = 0; i < 18; i++) { const m = (lo + hi) / 2; if (k(open.offset(-m, 'Round')).isEmpty()) hi = m; else lo = m; }
+  const er = k(open.offset(-lo * .97, 'Round')), ec = er.isEmpty() ? [] : er.decompose().map(k), eb = ec.length ? ec[0].bounds() : null;
+  const gapCircle = eb ? {x: (eb.min[0] + eb.max[0]) / 2, y: H - (eb.min[1] + eb.max[1]) / 2, r: lo} : null;
+  const intr = lo >= ballR ? ballR : ballR - Math.sqrt(ballR * ballR - lo * lo), room = p.h - p.ledH;
+
+  // ---------- 4. Piezas (boca abajo: el frente sobre la cama) ----------
+  const meshOf = m0 => { const m = k(m0.simplify(.01)), gm = m.getMesh(); return [Float32Array.from(gm.vertProperties.filter((_, i) => i % gm.numProp < 3)), Uint32Array.from(gm.triVerts)]; };
+  const rows = ny === 2 ? ['arriba', 'abajo'] : ny === 3 ? ['arriba', 'medio', 'abajo'] : ny === 4 ? ['1', '2', '3', '4'] : [''], colsN = nx === 2 ? ['izquierda', 'derecha'] : [''];
+  const list = [];
+  const xb = [-1e3, ...xc, 1e3], yb = [-1e3, ...yc, 1e3];
+  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+    let m = rim;
+    if (nx * ny > 1) { const box = k(k(M.cube([xb[i + 1] - xb[i], yb[j + 1] - yb[j], 400])).translate([xb[i], Y(yb[j + 1]), -100])); m = k(rim.intersect(box)); }
+    if (!m.isEmpty()) list.push([['Orilla', rows[j], colsN[i]].filter(Boolean).join(' '), 'rim', m, [i - (nx - 1) / 2, -(j - (ny - 1) / 2)]]);
   }
-  solid = k(solid.subtract(k(M.union(cut))));
-
-  // División
-  const fit = (a, b) => Math.max(a, b) <= p.bed && Math.min(a, b) <= p.bed;
-  let n = p.split === '1' ? 1 : p.split === '2' ? 2 : (fit(W + 2*e, H + 2*e) ? 1 : 2);
-  const s = Math.SQRT1_2, Ys = Y(ys);
-  let pcs = n === 1 ? [['Pieza única', solid]] :
-    [['Pieza superior', k(solid.trimByPlane([0, s, -s], s * (Ys - p.h / 2)))],
-     ['Pieza inferior', k(solid.trimByPlane([0, -s, s], -s * (Ys - p.h / 2)))]];
-
-  const pieces = pcs.map(([name, m]) => {
-    const mesh = m.getMesh(), bb = m.boundingBox();
-    // Para imprimir: cara frontal sobre la cama (z invertido), centrada en el origen
-    const pm = k(k(k(m.mirror([0, 0, 1])).translate([0, 0, p.h])).translate([-(bb.min[0] + bb.max[0]) / 2, -(bb.min[1] + bb.max[1]) / 2, 0]));
-    const pmesh = pm.getMesh();
-    const sx = bb.max[0] - bb.min[0], sy = bb.max[1] - bb.min[1];
+  if (cen && !cen.isEmpty()) {
+    const cb = cen.boundingBox();
+    if (fit(cb.max[0] - cb.min[0], cb.max[1] - cb.min[1]) || rings.length < 2) list.push(['Centros', 'cen', cen, [0, 0]]);
+    else { const yM = Y((rings[0].y1 + rings[1].y0) / 2); list.push(['Centro de arriba', 'cen', k(cen.trimByPlane([0, 1, 0], yM)), [0, 1]], ['Centro de abajo', 'cen', k(cen.trimByPlane([0, -1, 0], -yM)), [0, -1]]); warn.push('Los centros no caben juntos en la cama: salen en dos piezas y el puente se pega al montar.'); }
+  }
+  const pieces = list.map(([name, role, m, dir]) => {
+    const bb = m.boundingBox(), sx = bb.max[0] - bb.min[0], sy = bb.max[1] - bb.min[1];
     if (!fit(sx, sy)) warn.push(`${name}: ${sx.toFixed(0)} × ${sy.toFixed(0)} mm no cabe en la cama de ${p.bed} mm.`);
-    return {name, pos: Float32Array.from(mesh.vertProperties.filter((_, i) => i % mesh.numProp < 3)), tri: Uint32Array.from(mesh.triVerts),
-      ppos: Float32Array.from(pmesh.vertProperties.filter((_, i) => i % pmesh.numProp < 3)), ptri: Uint32Array.from(pmesh.triVerts),
-      size: [sx, sy, bb.max[2] - bb.min[2]], vol: m.volume(), area: m.surfaceArea(), ok: m.status() === 'NoError' && m.genus() >= 0, genus: m.genus()};
+    const f = k(m.mirror([0, 0, 1])), fb = f.boundingBox(), toBed = x => k(x.translate([-(fb.min[0] + fb.max[0]) / 2, -(fb.min[1] + fb.max[1]) / 2, -fb.min[2]]));
+    const segs = p.acc && p.accT > 0 ? [['', k(m.trimByPlane([0, 0, -1], -(p.h - p.accT)))], ['frente', k(m.trimByPlane([0, 0, 1], p.h - p.accT))]] : [['', m]];
+    const out = {name, role, dir, fits: fit(sx, sy), size: [sx, sy, bb.max[2] - bb.min[2]], vol: m.volume(), area: m.surfaceArea(), ok: m.status() === 'NoError', parts: []};
+    for (const [tag, s] of segs) { if (s.isEmpty()) continue; const [pos, tri] = meshOf(s), [ppos, ptri] = meshOf(toBed(k(s.mirror([0, 0, 1])))); out.parts.push({tag, pos, tri, ppos, ptri}); }
+    return out;
   });
-
-  // LEDs ilustrativos: zona libre entre el marco y las islas
-  let ledZone = k(k(rect(p.fw + cl, p.fw + cl, W - p.fw - cl, H - p.fw - cl)).subtract(k(R.offset(cl + 2.2, 'Round'))));
-  for (const R0 of [U, L]) { const wr = rect(R0.x0 - cl - 2, R0.y0 - cl - 2, R0.x1 + cl + 2, R0.y1 + cl + 2); if (wr) ledZone = k(ledZone.subtract(wr)); }
-  const lpoly = ledZone.toPolygons();
-  const inside = (x, y) => { let c = false; for (const P of lpoly) for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const a = P[i], b = P[j]; if ((a[1] > y) !== (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
-  const leds = [], pit = 9.2;
-  for (let i = -Math.ceil(W / pit); i <= W / pit; i++) for (let j = -Math.ceil(H / pit); j <= H / pit; j++) {
-    const x = W / 2 + i * pit, y = ys + j * pit; if (x > 0 && x < W && y > 0 && y < H && inside(x, Y(y))) leds.push([x, y]);
-  }
-  const poly = R.toPolygons().map(P => P.map(([x, y]) => [x, H - y]));
-  if (p.h - p.ledH < 5) warn.push(`Solo quedan ${(p.h - p.ledH).toFixed(1)} mm sobre los LED; para pelotazos se recomiendan 5 mm o más.`);
+  if (room < 5) warn.push(`Solo ${room.toFixed(1)} mm entre el frente y la punta de los LED: sube la altura.`);
+  const res = {pieces, leds, holes, win, used, brackets, spine, jbars, zb: p.ledH + p.hc, rings: rings.map(({x0, y0, x1, y1}) => [x0, y0, x1, y1]), clear, worst, warn,
+    gapCircle, intr, room, ballR, cutsX: xc, cutsY: yc, nRim: nx * ny,
+    rim: polysYd(rimTop), cen: polysYd(cen2D), outer: [-g - t, -g - t, W + g + t, H + g + t]};
   T.forEach(o => { try { o.delete(); } catch (_) {} });
-  return {pieces, n, poly, holes, U, L, ys, leds, warn, bz0};
+  return res;
 }
 const MV = '3.5.4', MCDN = `https://cdn.jsdelivr.net/npm/manifold-3d@${MV}/`;
 const $ = id => document.getElementById(id);
 const MATS = {petg: ['PETG', 1.27], asa: ['ASA', 1.07], pla: ['PLA', 1.24]};
-const GROUPS = [
-  ['Placa del dígito', 'Medidas de LED a LED, como en tu boceto.', [
-    ['W', 'Ancho de la placa'], ['H', 'Alto de la placa'], ['ww', 'Ancho de los huecos del 8'], ['wh1', 'Alto del hueco superior'],
-    ['wh2', 'Alto del hueco inferior'], ['yT', 'Borde superior → hueco superior'], ['yB', 'Borde inferior → hueco inferior'],
-    ['cw', 'Esquina libre, horizontal'], ['ch', 'Esquina libre, vertical'], ['ledH', 'Altura de los LED'], ['cl', 'Holgura junto a los LED']]],
-  ['Esqueleto', 'El cuerpo que recibe el pelotazo.', [
-    ['h', 'Altura total del protector'], ['fw', 'Marco sobre la placa'], ['ext', 'Marco hacia afuera de la placa'],
-    ['sw', 'Ancho de las diagonales'], ['diagC', 'Diagonales en las esquinas', 'b'], ['diagM', 'Diagonales al centro de los lados', 'b'],
-    ['pat', 'Relleno de los huecos', [['x', 'X (calavera)'], ['star', 'X con cruz'], ['plus', 'Cruz'], ['ring', 'Solo anillo'], ['solid', 'Lleno']]],
-    ['rw', 'Ancho del anillo del hueco'], ['iw', 'Ancho de costillas internas'], ['rad', 'Redondeo de esquinas']]],
-  ['Puente central', 'Une los dos huecos por encima del segmento del medio.', [
-    ['bridge', 'Usar puente central', 'b'], ['bw', 'Ancho del puente'], ['bt', 'Grosor del puente'], ['bOff', 'Corrimiento horizontal']]],
-  ['Tornillos', 'Usa los mismos agujeros de la placa.', [
-    ['hd', 'Diámetro del agujero'], ['hbd', 'Diámetro de la cabeza'], ['hfl', 'Espesor bajo la cabeza'],
-    ['hx', 'Esquinas: al borde lateral'], ['hy', 'Esquinas: al borde sup./inf.'], ['mR', 'Tornillo lateral derecho', 'b'], ['mL', 'Tornillo lateral izquierdo', 'b'],
-    ['mx', 'Laterales: al borde'], ['my', 'Laterales: desde arriba'], ['cU', 'Tornillo en hueco superior', 'b'], ['cL', 'Tornillo en hueco inferior', 'b'],
-    ['cd', 'Huecos: tornillo al centro'], ['bd', 'Diámetro del refuerzo']]],
-  ['Impresión', 'Bambu Lab A1: cama de 256 × 256 mm.', [
-    ['bed', 'Tamaño de la cama'], ['split', 'Piezas', [['auto', 'Automático'], ['1', 'Una pieza'], ['2', 'Dos piezas']]],
-    ['mat', 'Material', [['petg', 'PETG'], ['asa', 'ASA'], ['pla', 'PLA (solo interior)']]]]]
-];
-const PRESET0 = 'Dígito 30 cm (12") · placa 19 × 32';
-const store = (() => { try { return JSON.parse(localStorage.getItem('tm-protector-v1')) || {}; } catch (_) { return {}; } })();
-const saveStore = () => { try { localStorage.setItem('tm-protector-v1', JSON.stringify(store)); } catch (_) {} };
-store.saved = store.saved || {};
-let P = {...DEF, ...(store.cur || {})};
-
-// ---- Formulario
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
-$('form').innerHTML = GROUPS.map(([t, sub, f]) => `<div class="box"><h2>${t}</h2><p class="sub">${sub}</p>${f.map(([k, l, ty]) => {
-  const ctl = ty === 'b' ? `<span class="chk"><input type="checkbox" id="f-${k}"></span>` :
-    Array.isArray(ty) ? `<select id="f-${k}">${ty.map(([v, n]) => `<option value="${v}">${n}</option>`).join('')}</select>` :
-    `<span class="num"><input id="f-${k}" type="number" inputmode="decimal" step="0.5" min="${k === 'bOff' ? -50 : 0}"><i>mm</i></span>`;
-  return `<div class="row${Array.isArray(ty) ? ' sel' : ''}"><label for="f-${k}">${l}</label>${ctl}</div>`; }).join('')}</div>`).join('');
-const FIELDS = GROUPS.flatMap(g => g[2]);
-const fill = () => FIELDS.forEach(([k, , ty]) => { const el = $('f-' + k); if (ty === 'b') el.checked = !!P[k]; else el.value = P[k]; });
-const readForm = () => FIELDS.forEach(([k, , ty]) => { const el = $('f-' + k);
-  if (ty === 'b') P[k] = el.checked; else if (Array.isArray(ty)) P[k] = el.value; else { const v = parseFloat(el.value); if (isFinite(v)) P[k] = v; } });
-const presetList = () => { $('preset').innerHTML = `<option value="">${esc(PRESET0)}</option>` + Object.keys(store.saved).map(n => `<option>${esc(n)}</option>`).join(''); };
-fill(); presetList();
-let tm; $('form').addEventListener('input', () => { clearTimeout(tm); tm = setTimeout(() => { readForm(); store.cur = P; saveStore(); rebuild(); }, 220); });
-$('preset').addEventListener('change', e => { P = {...DEF, ...(e.target.value ? store.saved[e.target.value] : {})}; fill(); store.cur = P; saveStore(); rebuild(); });
-$('reset').addEventListener('click', () => { P = {...DEF}; $('preset').value = ''; fill(); store.cur = P; saveStore(); rebuild(); });
-$('psave').addEventListener('click', () => { const n = $('pname').value.trim(); if (!n) { $('pname').focus(); return; }
-  store.saved[n] = {...P}; saveStore(); presetList(); $('preset').value = n; $('pname').value = ''; });
+const KEY = 'tm-protector-v4', PRE = 'Dígito 12″ · placa 19 × 32 (de fábrica)';
+const ADV = [
+  ['Orilla', [['t', 'Grosor de la orilla'], ['gap', 'Juego con el borde de la placa'], ['drop', 'Placa + separación hasta la lámina'], ['cc', 'Chaflán interior en las esquinas'], ['rr', 'Redondeo exterior']]],
+  ['Centros', [['cen', 'Poner los centros', 'b'], ['wr', 'Grosor de los centros'], ['cr', 'Redondeo u ochavado de los centros'], ['spine', 'Puente fino entre los dos centros', 'b'], ['hc', 'Holgura del puente sobre los LED']]],
+  ['Acabado', [['fch', 'Chaflán del frente'], ['accT', 'Espesor del frente de color'], ['imp', 'Margen extra por golpe fuerte'], ['ledD', 'Diámetro de los LED']]],
+  ['Tornillos', [['hd', 'Diámetro del tornillo'], ['tolH', 'Holgura extra en los agujeros'], ['hbd', 'Diámetro de cabeza o arandela'], ['hfl', 'Espesor bajo la cabeza']]],
+  ['Escuadras en L', [['nT', 'Arriba', 'n'], ['nB', 'Abajo', 'n'], ['nL', 'Izquierda', 'n'], ['nR', 'Derecha', 'n'], ['Lf', 'Largo del pie'], ['Lw', 'Ancho'], ['ft', 'Grosor del pie']]],
+  ['Piezas', [['split', 'Partir la orilla', [['auto', 'Si no cabe en la cama'], ['1', 'Nunca']]]]]
+];
+$('advBody').innerHTML = ADV.map(([t, f]) => `<h3>${t}</h3>` + f.map(([k, l, ty]) => ty === 'b' ? `<label class="cb"><input type="checkbox" id="f-${k}" data-k="${k}"> ${l}</label>` :
+  Array.isArray(ty) ? `<div class="row sel"><label for="f-${k}">${l}</label><select id="f-${k}" data-k="${k}">${ty.map(([v, n]) => `<option value="${v}">${n}</option>`).join('')}</select></div>` :
+  `<div class="row"><label for="f-${k}">${l}</label><span class="num"><input id="f-${k}" data-k="${k}" type="number" inputmode="decimal" step="${ty === 'n' ? 1 : .1}" min="0"><i>${ty === 'n' ? 'uds' : 'mm'}</i></span></div>`).join('')).join('');
+$('f-ball').innerHTML = Object.entries(BALLS).map(([k, [n]]) => `<option value="${k}">${n}</option>`).join('');
+const INTS = new Set(['nT', 'nB', 'nL', 'nR']);
 
-// ---- Vistas
+// ---------- Estado, guardado e historial ----------
+const store = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (_) { return {}; } })();
+store.saved = store.saved || {};
+const saveStore = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (_) { $('dlmsg').textContent = 'No se pudo guardar en este navegador (memoria llena: quita la foto o exporta el .json).'; } };
+let P = {...DEF, ...(store.cur || {})};
+let hist = [JSON.stringify(P)], hi = 0;
+const histBtns = () => { $('undo').disabled = hi <= 0; $('redo').disabled = hi >= hist.length - 1; };
+function commit(now) {
+  const s = JSON.stringify(P);
+  if (s !== hist[hi]) { hist = hist.slice(0, hi + 1); hist.push(s); if (hist.length > 60) hist.shift(); hi = hist.length - 1; }
+  store.cur = P; saveStore(); histBtns(); rebuild(now);
+}
+const restore = s => { P = {...DEF, ...JSON.parse(s)}; fill(); store.cur = P; saveStore(); histBtns(); rebuild(); };
+$('undo').addEventListener('click', () => { if (hi > 0) restore(hist[--hi]); });
+$('redo').addEventListener('click', () => { if (hi < hist.length - 1) restore(hist[++hi]); });
+document.addEventListener('keydown', e => { if (!(e.ctrlKey || e.metaKey) || e.target.matches('input,textarea')) return; const z = e.key.toLowerCase();
+  if (z === 'z' && !e.shiftKey) { e.preventDefault(); $('undo').click(); } else if (z === 'y' || (z === 'z' && e.shiftKey)) { e.preventDefault(); $('redo').click(); } });
+
+// ---------- Formulario ----------
+const fields = () => [...document.querySelectorAll('#panel [data-k]')];
+function fill() {
+  for (const el of fields()) { const k = el.dataset.k, v = P[k];
+    if (el.type === 'checkbox') el.checked = !!v; else if (el.type === 'radio') el.checked = el.value === v; else if (el.type !== 'file') el.value = v ?? ''; }
+  vis();
+}
+function vis() {
+  $('ledsBox').hidden = P.base !== 'custom';
+  $('holesBox').hidden = P.holesMode !== 'custom';
+  document.querySelectorAll('[data-ring]').forEach(b => b.setAttribute('aria-pressed', b.dataset.ring === P.ringUI));
+  $('rAuto').hidden = P.ringUI !== 'auto'; $('rPhoto').hidden = P.ringUI !== 'photo'; $('rManual').hidden = P.ringUI !== 'manual';
+  $('repick').hidden = !photoRaw; $('dropPhoto').hidden = !P.photo;
+  $('accRow').hidden = !P.acc;
+  const L = P.mount === 'L' || P.mount === 'both';
+  ['nT', 'nB', 'nL', 'nR', 'Lf', 'Lw', 'ft'].forEach(k => { const r = $('f-' + k).closest('.row'); if (r) r.hidden = !L; });
+  $('ledCount').textContent = parsePts(P.leds).length + ' LED';
+  const ap = resolveDigit(P);
+  $('autoNote').textContent = ap.auto ? `Se ubican solos con las posiciones de los LED${P.base === 'd12' ? ' del diseño del 12″ ajustado a tu placa' : ''}.` : 'No hay posiciones de LED para ubicarlos solos: usa la foto o las medidas.';
+  $('o-op').hidden = view !== 'plan' || !P.photo;
+}
+// Pasar a huecos manuales / agujeros propios sin que nada salte de lugar
+function toManual(ui) { if (P.ringMode === 'auto') { const w = resolveDigit(P).win; [P.uL, P.uT, P.uR, P.uB] = w.U; [P.lL, P.lT, P.lR, P.lB] = w.L; } P.ringMode = 'manual'; if (ui) P.ringUI = ui; }
+function toCustomHoles() { if (P.holesMode !== 'custom') { P.holes = resolveDigit(P).holes.map(h => h.join(', ')).join('\n'); P.holesMode = 'custom'; } }
+let tm;
+$('panel').addEventListener('input', e => {
+  const el = e.target, k = el.dataset && el.dataset.k; if (!k || el.type === 'file') return;
+  if (el.type === 'checkbox') P[k] = el.checked;
+  else if (el.type === 'number') { const v = parseFloat(el.value); if (!isFinite(v)) return; P[k] = INTS.has(k) ? Math.max(0, Math.min(6, Math.round(v))) : v; }
+  else P[k] = el.value;
+  if (/^[ul][LRTB]$/.test(k)) toManual('manual');
+  if (k === 'base' && P.base === 'custom' && !P.leds.trim()) P.leds = resolveDigit({...P, base: 'd12'}).leds.map(q => q.join(', ')).join('\n');
+  if (k === 'holesMode' && P.holesMode === 'custom' && !P.holes.trim()) P.holes = resolveDigit({...P, holesMode: 'd12'}).holes.map(h => h.join(', ')).join('\n');
+  if (k === 'base' || k === 'holesMode') fill(); else vis();
+  clearTimeout(tm); tm = setTimeout(() => commit(), el.type === 'number' || el.tagName === 'TEXTAREA' || k === 'name' ? 350 : 0);
+});
+document.querySelectorAll('[data-ring]').forEach(b => b.addEventListener('click', () => {
+  const m = b.dataset.ring;
+  if (m === 'auto') { P.ringMode = 'auto'; P.ringUI = 'auto'; } else toManual(m);
+  fill(); commit();
+  if (m === 'photo') { setView('plan'); if (!P.photo && !photoRaw) $('photo').click(); }
+  if (m === 'manual') setView('plan');
+}));
+$('csv').addEventListener('change', e => { const f = e.target.files[0]; if (!f) return; f.text().then(t => { P.leds = t; P.base = 'custom'; if (P.ringMode === 'auto') P.ringUI = 'auto'; fill(); commit(); }); e.target.value = ''; });
+
+// ---------- Dígitos guardados ----------
+const presetList = () => { $('preset').innerHTML = `<option value="">${esc(PRE)}</option>` + Object.keys(store.saved).sort().map(n => `<option value="${esc(n)}"${n === P.name ? ' selected' : ''}>${esc(n)}</option>`).join(''); };
+$('preset').addEventListener('change', e => { P = {...DEF, ...(e.target.value ? store.saved[e.target.value] : {})}; photoRaw = null; pick = null; fill(); commit(); frame(true); });
+$('save').addEventListener('click', () => { const n = (P.name || '').trim() || 'Dígito sin nombre'; P.name = n; store.saved[n] = {...P}; saveStore(); presetList(); $('dlmsg').textContent = `Guardado: ${n}.`; });
+$('newBtn').addEventListener('click', () => { $('newForm').hidden = false; $('nName').focus(); });
+$('nCancel').addEventListener('click', () => { $('newForm').hidden = true; });
+$('nOk').addEventListener('click', () => {
+  const W = parseFloat($('nW').value), H = parseFloat($('nH').value), n = $('nName').value.trim() || `Dígito ${W} × ${H}`;
+  if (!(W > 40 && H > 60)) { $('nW').focus(); return; }
+  P = {...DEF, name: n, W, H}; photoRaw = null; pick = null;
+  store.saved[n] = {...P}; saveStore(); presetList(); $('newForm').hidden = true; fill(); commit(); frame(true);
+  $('dlmsg').textContent = 'Listo. Ahora carga una foto de la placa en el paso 2 para ubicar bien los huecos.';
+});
+$('imp').addEventListener('change', e => { const f = e.target.files[0]; if (!f) return; f.text().then(t => { try { const o = JSON.parse(t); P = {...DEF, ...o}; if (P.name) store.saved[P.name] = {...P}; presetList(); fill(); commit(); frame(true); $('dlmsg').textContent = 'Medidas importadas.'; } catch (_) { $('dlmsg').textContent = 'Ese archivo no es un .json de medidas.'; } }); e.target.value = ''; });
+
+// ---------- Vistas ----------
 let view = '3d';
-document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => {
-  view = b.dataset.v; document.querySelectorAll('.tabs button').forEach(x => x.setAttribute('aria-selected', x === b));
-  $('stage').dataset.v = view === 'plan' ? 'plan' : '3d';
-  $('o-exp').hidden = view !== '3d'; $('o-leds').hidden = view === 'bed'; $('o-photo').hidden = $('o-op').hidden = view !== 'plan';
-  $('hint').hidden = view === 'plan'; if (view !== 'plan') { showScene(); frame(); } }));
-$('o-photo').hidden = $('o-op').hidden = true;
-let photo = null;
-$('photo').addEventListener('change', e => { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { photo = r.result; drawPlan(); }; r.readAsDataURL(f); });
+function setView(v) {
+  view = v; document.querySelectorAll('.tabs button').forEach(x => x.setAttribute('aria-selected', x.dataset.v === v));
+  $('stage').dataset.v = v === 'plan' ? 'plan' : '3d';
+  $('o-exp').hidden = v !== '3d'; $('o-leds').hidden = v === 'bed'; $('hint').hidden = v === 'plan';
+  vis(); bars(); if (v === 'plan') drawPlan(); else { showScene(); frame(); }
+}
+document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => setView(b.dataset.v)));
 $('photoOp').addEventListener('input', () => drawPlan());
 $('showLeds').addEventListener('change', () => { if (ledMesh) ledMesh.visible = $('showLeds').checked; drawPlan(); });
 $('explode').addEventListener('change', () => placePieces());
+$('col').addEventListener('change', () => { paint(); drawPlan(); });
 
-// ---- Motor 3D
+// ---------- Foto: esquinas y corrección de perspectiva ----------
+let photoRaw = null, pick = null, sel = -1;
+const bars = () => { $('pickBar').hidden = !(view === 'plan' && pick); $('planBar').hidden = !(view === 'plan' && !pick); $('hDel').disabled = sel < 0; };
+$('photo').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  const url = URL.createObjectURL(f), img = new Image(); img.src = url;
+  try { await img.decode(); } catch (_) { $('dlmsg').textContent = 'No se pudo abrir esa imagen.'; return; }
+  const sc = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas');
+  c.width = Math.round(img.naturalWidth * sc); c.height = Math.round(img.naturalHeight * sc); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+  photoRaw = {c, url: c.toDataURL('image/jpeg', .85), w: c.width, h: c.height}; pick = [];
+  toManual('photo'); fill(); setView('plan');
+});
+$('repick').addEventListener('click', () => { if (photoRaw) { pick = []; setView('plan'); } });
+$('dropPhoto').addEventListener('click', () => { P.photo = ''; photoRaw = null; pick = null; fill(); commit(); drawPlan(); });
+$('pickUndo').addEventListener('click', () => { if (pick && pick.length) { pick.pop(); drawPlan(); } });
+$('pickCancel').addEventListener('click', () => { pick = null; bars(); drawPlan(); });
+$('pickOk').addEventListener('click', () => { if (pick && pick.length === 4) warpPhoto(); });
+function solve(A, b) { const n = b.length; for (let i = 0; i < n; i++) { let m = i; for (let r = i + 1; r < n; r++) if (Math.abs(A[r][i]) > Math.abs(A[m][i])) m = r; [A[i], A[m]] = [A[m], A[i]]; [b[i], b[m]] = [b[m], b[i]];
+  for (let r = i + 1; r < n; r++) { const f = A[r][i] / A[i][i]; for (let c = i; c < n; c++) A[r][c] -= f * A[i][c]; b[r] -= f * b[i]; } }
+  const x = Array(n).fill(0); for (let i = n - 1; i >= 0; i--) { let s = b[i]; for (let c = i + 1; c < n; c++) s -= A[i][c] * x[c]; x[i] = s / A[i][i]; } return x; }
+function warpPhoto() {
+  const q = [...pick].sort((a, b) => a[1] - b[1]), top = q.slice(0, 2).sort((a, b) => a[0] - b[0]), bot = q.slice(2).sort((a, b) => a[0] - b[0]);
+  const src = [[0, 0], [P.W, 0], [P.W, P.H], [0, P.H]], dst = [top[0], top[1], bot[1], bot[0]], A = [], b = [];
+  for (let i = 0; i < 4; i++) { const [x, y] = src[i], [u, v] = dst[i]; A.push([x, y, 1, 0, 0, 0, -u * x, -u * y]); b.push(u); A.push([0, 0, 0, x, y, 1, -v * x, -v * y]); b.push(v); }
+  const h = solve(A, b), s = Math.min(3, 1100 / Math.max(P.W, P.H)), ow = Math.round(P.W * s), oh = Math.round(P.H * s);
+  const sd = photoRaw.c.getContext('2d').getImageData(0, 0, photoRaw.w, photoRaw.h).data, oc = document.createElement('canvas'); oc.width = ow; oc.height = oh;
+  const ctx = oc.getContext('2d'), od = ctx.createImageData(ow, oh), D = od.data, sw = photoRaw.w, sh = photoRaw.h;
+  for (let j = 0; j < oh; j++) for (let i = 0; i < ow; i++) {
+    const X = (i + .5) / s, Yv = (j + .5) / s, w = h[6] * X + h[7] * Yv + 1, x = (h[0] * X + h[1] * Yv + h[2]) / w, y = (h[3] * X + h[4] * Yv + h[5]) / w, o = (j * ow + i) * 4;
+    const x0 = Math.max(0, Math.min(sw - 2, Math.floor(x))), y0 = Math.max(0, Math.min(sh - 2, Math.floor(y))), fx = Math.min(1, Math.max(0, x - x0)), fy = Math.min(1, Math.max(0, y - y0));
+    for (let c = 0; c < 3; c++) { const a = sd[(y0 * sw + x0) * 4 + c], bb = sd[(y0 * sw + x0 + 1) * 4 + c], cc = sd[((y0 + 1) * sw + x0) * 4 + c], dd = sd[((y0 + 1) * sw + x0 + 1) * 4 + c];
+      D[o + c] = (a * (1 - fx) + bb * fx) * (1 - fy) + (cc * (1 - fx) + dd * fx) * fy; }
+    D[o + 3] = 255;
+  }
+  ctx.putImageData(od, 0, 0); P.photo = oc.toDataURL('image/jpeg', .8); pick = null; toManual('photo'); fill(); commit(); bars(); drawPlan();
+}
+
+// ---------- Plano 2D con arrastre ----------
+const svg = $('plan');
+svg.innerHTML = `<defs><marker id="ar" viewBox="0 0 6 6" refX="3" refY="3" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L6 3L0 6z" fill="#9aa0aa"/></marker></defs>
+  <style>.t{font:500 7px Geist,sans-serif;fill:#d9dce2;text-anchor:middle;pointer-events:none}.g{fill:#9ff0b6;font-size:6px}.h{fill:#fff;font-size:5.5px;text-anchor:start}.s{fill:#ffb98f;font-size:6px}</style>
+  <rect id="pb" fill="#15161a"/><image id="pimg" preserveAspectRatio="none"/><g id="pl"></g>`;
+const pb = svg.querySelector('#pb'), pimg = svg.querySelector('#pimg'), pl = svg.querySelector('#pl');
+let imgSrc = null;
+const setImg = (src, w, h, op) => { if (src !== imgSrc) { pimg.setAttribute('href', src || ''); imgSrc = src; } pimg.style.display = src ? '' : 'none'; pimg.setAttribute('x', 0); pimg.setAttribute('y', 0); pimg.setAttribute('width', w); pimg.setAttribute('height', h); pimg.setAttribute('opacity', op); };
+const toSvg = e => { const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; const m = svg.getScreenCTM(); return m ? pt.matrixTransform(m.inverse()) : {x: 0, y: 0}; };
+let drag = null;
+const winOf = () => ({U: [P.uL, P.uT, P.uR, P.uB], L: [P.lL, P.lT, P.lR, P.lB]});
+const holesNow = () => P.holesMode === 'custom' ? parsePts(P.holes) : resolveDigit(P).holes;
+svg.addEventListener('pointerdown', e => {
+  const pt = toSvg(e);
+  if (pick) {
+    const hit = e.target.closest('[data-pk]');
+    if (hit) drag = {pk: +hit.dataset.pk};
+    else if (pick.length < 4) { pick.push([pt.x, pt.y]); drag = {pk: pick.length - 1}; }
+    svg.setPointerCapture(e.pointerId); drawPlan(); return;
+  }
+  const el = e.target.closest('[data-d]');
+  if (!el) { if (sel >= 0) { sel = -1; bars(); drawPlan(); } return; }
+  const [kind, what] = el.dataset.d.split(':');
+  if (kind === 'H') { toCustomHoles(); sel = +what; const hs = parsePts(P.holes); drag = {kind, i: +what, start: pt, orig: hs[+what].slice(), hs}; }
+  else { toManual(P.photo ? 'photo' : 'manual'); const w = winOf()[kind]; drag = {kind, what, start: pt, orig: w.slice()}; fill(); }
+  svg.setPointerCapture(e.pointerId); e.preventDefault(); bars(); drawPlan();
+});
+svg.addEventListener('pointermove', e => {
+  if (!drag) return; const pt = toSvg(e);
+  if (pick) { pick[drag.pk] = [pt.x, pt.y]; drawPlan(); return; }
+  const dx = pt.x - drag.start.x, dy = pt.y - drag.start.y, r = v => Math.round(v * 2) / 2;
+  if (drag.kind === 'H') { drag.hs[drag.i] = [r(drag.orig[0] + dx), r(drag.orig[1] + dy)]; P.holes = drag.hs.map(h => h.join(', ')).join('\n'); }
+  else {
+    let [x0, y0, x1, y1] = drag.orig; const w = drag.what;
+    if (w === 'move') { x0 += dx; x1 += dx; y0 += dy; y1 += dy; } else if (w === 'x0') x0 = Math.min(x0 + dx, x1 - 30); else if (w === 'x1') x1 = Math.max(x1 + dx, x0 + 30); else if (w === 'y0') y0 = Math.min(y0 + dy, y1 - 30); else y1 = Math.max(y1 + dy, y0 + 30);
+    const v = [x0, y0, x1, y1].map(r); if (drag.kind === 'U') [P.uL, P.uT, P.uR, P.uB] = v; else [P.lL, P.lT, P.lR, P.lB] = v;
+  }
+  drawPlan(true);
+});
+const endDrag = () => { if (!drag) return; const was = drag; drag = null; if (pick) { drawPlan(); bars(); $('pickOk').disabled = pick.length !== 4; return; } fill(); commit(true); if (was.kind === 'H') bars(); };
+svg.addEventListener('pointerup', endDrag); svg.addEventListener('pointercancel', endDrag);
+$('hAdd').addEventListener('click', () => { toCustomHoles(); const hs = parsePts(P.holes); hs.push([Math.round(P.W / 2), Math.round(P.H / 2)]); P.holes = hs.map(h => h.join(', ')).join('\n'); sel = hs.length - 1; fill(); commit(); bars(); });
+$('hDel').addEventListener('click', () => { if (sel < 0) return; toCustomHoles(); const hs = parsePts(P.holes); hs.splice(sel, 1); P.holes = hs.map(h => h.join(', ')).join('\n'); sel = -1; fill(); commit(); bars(); });
+
+function drawPlan(live) {
+  if (view !== 'plan') return;
+  const f = v => (+v).toFixed(1), num = v => (Math.round(v * 10) / 10).toString();
+  if (pick && photoRaw) {
+    const {w, h, url} = photoRaw, r = Math.max(w, h) / 70, names = ['1', '2', '3', '4'];
+    const pw = Math.max(w, h) * .05, pt = Math.max(w, h) * .13; svg.setAttribute('viewBox', `${-pw} ${-pt} ${w + 2 * pw} ${h + pt + pw}`); svg.style.touchAction = 'none'; pb.setAttribute('width', 0); setImg(url, w, h, 1);
+    pl.innerHTML = `${pick.length > 1 ? `<polygon points="${pick.map(q => q.join(',')).join(' ')}" fill="rgba(255,79,0,.12)" stroke="#ff4f00" stroke-width="${r / 4}"/>` : ''}
+      ${pick.map((q, i) => `<g data-pk="${i}" style="cursor:grab;touch-action:none"><circle cx="${f(q[0])}" cy="${f(q[1])}" r="${f(r)}" fill="rgba(255,79,0,.35)" stroke="#fff" stroke-width="${f(r / 5)}"/><circle cx="${f(q[0])}" cy="${f(q[1])}" r="${f(r / 6)}" fill="#fff"/><text x="${f(q[0] + r * 1.2)}" y="${f(q[1] - r * 1.2)}" fill="#fff" font-size="${f(r * 1.3)}" font-family="Geist,sans-serif" font-weight="600">${names[i]}</text></g>`).join('')}`;
+    $('pickMsg').innerHTML = pick.length < 4 ? `Toca las esquinas de la placa: <b>${pick.length}/4</b>. Puedes arrastrarlas para afinar.` : 'Listo: afina los puntos si hace falta y endereza.';
+    $('pickOk').disabled = pick.length !== 4; return;
+  }
+  if (!R) return;
+  const {W, H} = P, k = $('col').value === 'k', fillC = k ? '#3a3d44' : '#ff5a14', fillC2 = k ? '#4a4e57' : '#ff8f45', line = k ? '#9aa0aa' : '#ffd2b5';
+  let [x0, y0, x1, y1] = R.outer; for (const b of R.brackets) { x0 = Math.min(x0, b.r[0]); y0 = Math.min(y0, b.r[1]); x1 = Math.max(x1, b.r[2]); y1 = Math.max(y1, b.r[3]); }
+  const pad = 24, padT = 52, path = ps => ps.map(Q => 'M' + Q.map(q => f(q[0]) + ' ' + f(q[1])).join('L') + 'Z').join('');
+  const dim = (ax, ay, bx, by, t, tx, ty, rot) => `<line x1="${f(ax)}" y1="${f(ay)}" x2="${f(bx)}" y2="${f(by)}" stroke="#9aa0aa" stroke-width=".6" marker-start="url(#ar)" marker-end="url(#ar)"/><text x="${f(tx)}" y="${f(ty)}" ${rot ? `transform="rotate(-90 ${f(tx)} ${f(ty)})"` : ''} class="t">${t}</text>`;
+  const wins = live || P.ringMode === 'manual' ? winOf() : R.win, hs = holesNow(), used = new Set(R.used.map(u => u[0] + ',' + u[1]));
+  const ringsLive = live && P.cen ? Object.values(wins).map(w => [w[0] + P.tolC, w[1] + P.tolC, w[2] - P.tolC, w[3] - P.tolC]) : null;
+  const winSvg = (key, w) => { const [a, b, c, d] = w, e6 = 6;
+    return `<g><rect x="${f(a)}" y="${f(b)}" width="${f(c - a)}" height="${f(d - b)}" fill="rgba(109,255,148,.06)" stroke="#6dff94" stroke-width=".6" stroke-dasharray="2.5 1.5" data-d="${key}:move"/>
+      ${[['x0', a, b, a, d], ['x1', c, b, c, d], ['y0', a, b, c, b], ['y1', a, d, c, d]].map(([wh, p1, q1, p2, q2]) => `<line x1="${f(p1)}" y1="${f(q1)}" x2="${f(p2)}" y2="${f(q2)}" stroke="transparent" stroke-width="${e6}" data-d="${key}:${wh}"/><rect x="${f((p1 + p2) / 2 - 2.2)}" y="${f((q1 + q2) / 2 - 2.2)}" width="4.4" height="4.4" rx="1" fill="#6dff94" data-d="${key}:${wh}"/>`).join('')}
+      <text x="${f((a + c) / 2)}" y="${f(key === 'U' ? b + 9 : d - 5)}" class="t g">${num(c - a)} × ${num(d - b)}</text></g>`; };
+  svg.setAttribute('viewBox', `${f(x0 - pad)} ${f(y0 - padT)} ${f(x1 - x0 + 2 * pad)} ${f(y1 - y0 + pad + padT)}`); svg.style.touchAction = '';
+  pb.setAttribute('width', W); pb.setAttribute('height', H); setImg(P.photo || '', W, H, +$('photoOp').value);
+  pl.innerHTML = `
+  ${$('showLeds').checked ? R.leds.map(([x, y]) => `<circle cx="${f(x)}" cy="${f(y)}" r="${f(P.ledD / 2)}" fill="#6dff94" fill-opacity="${P.photo ? .5 : 1}"/>`).join('') : ''}
+  <path d="${path(R.rim)}" fill="${fillC}" fill-rule="evenodd" stroke="${line}" stroke-width=".4"/>
+  ${R.brackets.map(b => `<rect x="${f(b.r[0])}" y="${f(b.r[1])}" width="${f(b.r[2] - b.r[0])}" height="${f(b.r[3] - b.r[1])}" fill="${fillC}" stroke="${line}" stroke-width=".4"/><circle cx="${f(b.hole[0])}" cy="${f(b.hole[1])}" r="${f(P.hd / 2 + .25)}" fill="#0b0c0e" stroke="#fff" stroke-width=".4"/>`).join('')}
+  ${ringsLive ? ringsLive.map(([a, b, c, d]) => `<rect x="${f(a)}" y="${f(b)}" width="${f(Math.max(0, c - a))}" height="${f(Math.max(0, d - b))}" rx="${f(P.cstyle === 'cham' ? 0 : P.cr)}" fill="none" stroke="${fillC2}" stroke-width="${f(P.wr)}"/>`).join('') :
+    R.cen.length ? `<path d="${path(R.cen)}" fill="${fillC2}" fill-rule="evenodd" stroke="${line}" stroke-width=".4"/>` : ''}
+  ${!live && R.spine ? `<rect x="${f(R.spine[0])}" y="${f(R.spine[1])}" width="${f(R.spine[2] - R.spine[0])}" height="${f(R.spine[3] - R.spine[1])}" fill="${fillC2}" fill-opacity=".6" stroke="#fff" stroke-width=".4" stroke-dasharray="1.6 1.2"/>` : ''}
+  ${!live && R.gapCircle ? `<circle cx="${f(R.gapCircle.x)}" cy="${f(R.gapCircle.y)}" r="${f(R.gapCircle.r)}" fill="none" stroke="#ffb98f" stroke-width=".5" stroke-dasharray="2 2"/><text x="${f(R.gapCircle.x)}" y="${f(R.gapCircle.y + 2)}" class="t s">hueco mayor ⌀ ${num(2 * R.gapCircle.r)}</text>` : ''}
+  ${P.cen ? winSvg('U', wins.U) + winSvg('L', wins.L) : ''}
+  ${hs.map(([x, y], i) => { const u = used.has(x + ',' + y) || live, on = i === sel;
+    return `<g data-d="H:${i}"><circle cx="${f(x)}" cy="${f(y)}" r="${f(Math.max(4, P.hd / 2 + P.tolH))}" fill="${u ? '#0b0c0e' : 'rgba(0,0,0,.2)'}" stroke="${on ? '#ff4f00' : u ? '#fff' : '#888'}" stroke-width="${on ? 1.2 : .5}" ${u ? '' : 'stroke-dasharray="1 1"'}/><text x="${f(x + 6)}" y="${f(y - 4)}" class="t h">T${i + 1}</text></g>`; }).join('')}
+  ${R.cutsY.map(y => `<line x1="${f(R.outer[0] - 6)}" y1="${f(y)}" x2="${f(R.outer[2] + 6)}" y2="${f(y)}" stroke="#fff" stroke-width=".4" stroke-dasharray="3 2"/>`).join('')}
+  ${R.cutsX.map(x => `<line x1="${f(x)}" y1="${f(R.outer[1] - 6)}" x2="${f(x)}" y2="${f(R.outer[3] + 6)}" stroke="#fff" stroke-width=".4" stroke-dasharray="3 2"/>`).join('')}
+  ${dim(0, y0 - 11, W, y0 - 11, num(W) + ' mm', W / 2, y0 - 14)}${dim(x0 - 11, 0, x0 - 11, H, num(H) + ' mm', x0 - 14, H / 2, 1)}`;
+}
+
+// ---------- Motor 3D ----------
 const THREE = await import('three');
 const {OrbitControls} = await import('three/addons/controls/OrbitControls.js');
 const cv = $('c3'), renderer = new THREE.WebGLRenderer({canvas: cv, antialias: true});
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(32, 1, 1, 8000), ctl = new OrbitControls(cam, cv);
+const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(32, 1, 1, 9000), ctl = new OrbitControls(cam, cv);
 ctl.enableDamping = true;
-scene.add(new THREE.HemisphereLight(0xffffff, 0x30323a, 1.4));
-const sun = new THREE.DirectionalLight(0xffffff, 2.4); sun.position.set(-300, 420, 600); scene.add(sun);
-const fill2 = new THREE.DirectionalLight(0xffe2cc, 0.8); fill2.position.set(400, -300, 300); scene.add(fill2);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x30323a, 1.5));
+const sun = new THREE.DirectionalLight(0xffffff, 2.6); sun.position.set(-300, 420, 600); scene.add(sun);
+const fill2 = new THREE.DirectionalLight(0xffe2cc, 0.9); fill2.position.set(400, -300, 300); scene.add(fill2);
 const gWall = new THREE.Group(), gBed = new THREE.Group(); scene.add(gWall, gBed); gBed.rotation.x = -Math.PI / 2;
-const matA = new THREE.MeshStandardMaterial({color: 0xff5a14, roughness: .55, flatShading: true});
-const matB = new THREE.MeshStandardMaterial({color: 0xff8f45, roughness: .55, flatShading: true});
+const matRim = new THREE.MeshStandardMaterial({roughness: .5, flatShading: true}), matCen = new THREE.MeshStandardMaterial({roughness: .5, flatShading: true}), matAcc = new THREE.MeshStandardMaterial({roughness: .45, flatShading: true});
+const OWN = new Set([matRim, matCen, matAcc]);
+function paint() { const k = $('col').value === 'k'; matRim.color.set(k ? 0x2c2f35 : 0xff5a14); matCen.color.set(k ? 0x2c2f35 : 0xff8f45); matAcc.color.set(P.accCol || '#ff5a14'); }
+paint();
 let ledMesh = null, pieceMeshes = [], R = null;
 const ro = new ResizeObserver(() => { const r = $('stage').getBoundingClientRect(); renderer.setSize(r.width, r.height, false); cam.aspect = r.width / Math.max(1, r.height); cam.updateProjectionMatrix(); });
 ro.observe($('stage'));
 const geo = (pos, tri) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setIndex(new THREE.BufferAttribute(tri, 1)); g.computeVertexNormals(); return g; };
-const clear = g => { while (g.children.length) { const c = g.children.pop(); c.geometry && c.geometry.dispose(); if (c.material && c.material !== matA && c.material !== matB) c.material.dispose(); } };
+const clear = g => { while (g.children.length) { const c = g.children.pop(); c.traverse(o => { o.geometry && o.geometry.dispose(); if (o.material && !OWN.has(o.material)) o.material.dispose(); }); } };
 function showScene() { gWall.visible = view === '3d'; gBed.visible = view === 'bed'; }
 let lastKey = '';
 function frame(force) {
-  const key = view + P.W + P.H + P.bed; if (!force && key === lastKey) return; lastKey = key;
-  if (view === 'bed') { const n = R ? R.n : 1, span = n * P.bed + (n - 1) * 40; ctl.target.set(span / 2 - P.bed / 2, 0, 0); cam.position.set(span / 2 - P.bed / 2 + span * .1, span * .9 + 220, span * .75 + 260); }
+  const n = R ? R.pieces.length : 1, key = view + P.W + P.H + P.bed + n; if (!force && key === lastKey) return; lastKey = key;
+  if (view === 'bed') { const cols = Math.min(n, 4), rows = Math.ceil(n / 4), span = Math.max(cols * (P.bed + 40), rows * (P.bed + 40)), cx = (cols - 1) * (P.bed + 40) / 2, cy = -(rows - 1) * (P.bed + 40) / 2, d = Math.max(span, P.bed * 1.6) * 1.25;
+    ctl.target.set(cx, 0, -cy); cam.position.set(cx, d * .9, -cy + d * .95); }
   else { const d = Math.max(P.W, P.H) * 2.3; ctl.target.set(P.W / 2, P.H / 2, 0); cam.position.set(P.W / 2 + d * .32, P.H / 2 - d * .38, d * .86); }
   ctl.update();
 }
-function placePieces() { if (!R) return; const ex = $('explode').checked && R.n === 2 ? 14 : 0; pieceMeshes.forEach((m, i) => m.position.y = i === 0 ? ex : -ex); }
+function placePieces() { if (!R) return; const ex = $('explode').checked;
+  pieceMeshes.forEach((g, i) => { const pc = R.pieces[i]; g.position.set(0, 0, 0); if (!ex) return; if (pc.role === 'cen') g.position.set(pc.dir[0] * 10, pc.dir[1] * 10, 30); else g.position.set(pc.dir[0] * 18, pc.dir[1] * 18, 0); }); }
 function draw3D() {
   clear(gWall); clear(gBed); pieceMeshes = [];
-  const panel = new THREE.Mesh(new THREE.BoxGeometry(P.W + 160, P.H + 160, 2), new THREE.MeshStandardMaterial({color: 0x07080a, roughness: .9}));
-  panel.position.set(P.W / 2, P.H / 2, -2.6); gWall.add(panel);
-  const board = new THREE.Mesh(new THREE.BoxGeometry(P.W, P.H, 1.6), new THREE.MeshStandardMaterial({color: 0x15161a, roughness: .7}));
+  const panel = new THREE.Mesh(new THREE.BoxGeometry(P.W + 240, P.H + 240, 2), new THREE.MeshStandardMaterial({color: 0x0c0d10, roughness: .9}));
+  panel.position.set(P.W / 2, P.H / 2, -Math.max(P.drop, 1.6) - 1); gWall.add(panel);
+  const board = new THREE.Mesh(new THREE.BoxGeometry(P.W, P.H, 1.6), new THREE.MeshStandardMaterial({color: 0x17181c, roughness: .7}));
   board.position.set(P.W / 2, P.H / 2, -.8); gWall.add(board);
-  const lg = new THREE.CylinderGeometry(2.5, 2.5, Math.max(.5, P.ledH), 14); lg.rotateX(Math.PI / 2); lg.translate(0, 0, Math.max(.5, P.ledH) / 2);
-  ledMesh = new THREE.InstancedMesh(lg, new THREE.MeshStandardMaterial({color: 0x6dff94, emissive: 0x1fd85a, emissiveIntensity: .9, roughness: .4}), R.leds.length);
+  const lh = Math.max(.5, P.ledH), lg = new THREE.CylinderGeometry(P.ledD / 2, P.ledD / 2, lh, 16); lg.rotateX(Math.PI / 2); lg.translate(0, 0, lh / 2);
+  ledMesh = new THREE.InstancedMesh(lg, new THREE.MeshStandardMaterial({color: 0x6dff94, emissive: 0x1fd85a, emissiveIntensity: .9, roughness: .4}), Math.max(1, R.leds.length));
   const mtx = new THREE.Matrix4(); R.leds.forEach(([x, y], i) => ledMesh.setMatrixAt(i, mtx.makeTranslation(x, P.H - y, 0)));
-  ledMesh.visible = $('showLeds').checked; gWall.add(ledMesh);
-  R.pieces.forEach((pc, i) => { const m = new THREE.Mesh(geo(pc.pos, pc.tri), i ? matB : matA); pieceMeshes.push(m); gWall.add(m); });
+  ledMesh.count = R.leds.length; ledMesh.visible = $('showLeds').checked; gWall.add(ledMesh);
+  const matOf = (pc, q) => q.tag ? matAcc : pc.role === 'cen' ? matCen : matRim;
+  R.pieces.forEach(pc => { const g = new THREE.Group(); pc.parts.forEach(q => g.add(new THREE.Mesh(geo(q.pos, q.tri), matOf(pc, q)))); pieceMeshes.push(g); gWall.add(g); });
   placePieces();
   R.pieces.forEach((pc, i) => {
-    const x0 = i * (P.bed + 40);
+    const gx = (i % 4) * (P.bed + 40), gy = -Math.floor(i / 4) * (P.bed + 40);
     const plate = new THREE.Mesh(new THREE.BoxGeometry(P.bed, P.bed, 3), new THREE.MeshStandardMaterial({color: 0x3a3d44, roughness: .8}));
-    plate.position.set(x0, 0, -1.5); gBed.add(plate);
-    const grid = new THREE.GridHelper(P.bed, 8, 0x5d616b, 0x4a4e57); grid.rotation.x = Math.PI / 2; grid.position.set(x0, 0, .05); gBed.add(grid);
-    const m = new THREE.Mesh(geo(pc.ppos, pc.ptri), i ? matB : matA); m.position.x = x0; gBed.add(m); });
+    plate.position.set(gx, gy, -1.5); gBed.add(plate);
+    const grid = new THREE.GridHelper(P.bed, 8, 0x5d616b, 0x4a4e57); grid.rotation.x = Math.PI / 2; grid.position.set(gx, gy, .05); gBed.add(grid);
+    pc.parts.forEach(q => { const m = new THREE.Mesh(geo(q.ppos, q.ptri), matOf(pc, q)); m.position.set(gx, gy, 0); gBed.add(m); });
+  });
   showScene();
 }
 (function loop() { requestAnimationFrame(loop); if (view !== 'plan') { ctl.update(); renderer.render(scene, cam); } })();
 
-// ---- Plano 2D
-function drawPlan() {
-  if (!R) return;
-  const {W, H} = P, e = P.ext, pad = 32, f = v => (+v).toFixed(1), num = v => (Math.round(v * 10) / 10).toString();
-  const path = R.poly.map(Q => 'M' + Q.map(q => f(q[0]) + ' ' + f(q[1])).join('L') + 'Z').join('');
-  const dim = (x1, y1, x2, y2, t, tx, ty, rot) => `<line x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}" stroke="#9aa0aa" stroke-width=".6" marker-start="url(#ar)" marker-end="url(#ar)"/><text x="${f(tx)}" y="${f(ty)}" ${rot ? `transform="rotate(-90 ${f(tx)} ${f(ty)})"` : ''} class="t">${t}</text>`;
-  const win = (Q, h, low) => `<text x="${f((Q.x0 + Q.x1) / 2)}" y="${f(low ? Q.y1 - 5 : Q.y0 + 11)}" class="t w">hueco ${num(P.ww)} × ${num(h)}</text>`;
-  $('plan').setAttribute('viewBox', `${-pad - e} ${-pad - e} ${W + 2 * (pad + e)} ${H + 2 * (pad + e)}`);
-  $('plan').innerHTML = `<defs><marker id="ar" viewBox="0 0 6 6" refX="3" refY="3" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L6 3L0 6z" fill="#9aa0aa"/></marker></defs>
-  <style>.t{font:500 7px Geist,sans-serif;fill:#d9dce2;text-anchor:middle}.w{fill:#ffb98f}.s{fill:#ff9a5c;font-size:6px}</style>
-  <rect x="0" y="0" width="${W}" height="${H}" fill="#15161a"/>
-  ${photo ? `<image href="${esc(photo)}" x="0" y="0" width="${W}" height="${H}" preserveAspectRatio="none" opacity="${+$('photoOp').value}"/>` : ''}
-  ${$('showLeds').checked ? R.leds.map(([x, y]) => `<circle cx="${f(x)}" cy="${f(y)}" r="2.4" fill="#6dff94"/>`).join('') : ''}
-  <path d="${path}" fill="#ff5a14" fill-opacity="${photo ? .75 : .95}" fill-rule="evenodd" stroke="#ffb98f" stroke-width=".4"/>
-  ${P.bridge ? `<rect x="${f(W / 2 + P.bOff - P.bw / 2)}" y="${f(R.U.y1)}" width="${f(P.bw)}" height="${f(R.L.y0 - R.U.y1)}" fill="#ff5a14" fill-opacity=".55" stroke="#ffb98f" stroke-width=".4" stroke-dasharray="2 1.5"/>` : ''}
-  ${R.holes.map(([x, y]) => `<circle cx="${f(x)}" cy="${f(y)}" r="${f(P.hd / 2)}" fill="#0b0c0e" stroke="#fff" stroke-width=".5"/>`).join('')}
-  ${R.n === 2 ? `<line x1="${-e - 6}" y1="${f(R.ys)}" x2="${W + e + 6}" y2="${f(R.ys)}" stroke="#fff" stroke-width=".6" stroke-dasharray="3 2"/><text x="${f(W + e + 3)}" y="${f(R.ys - 2)}" class="t s" style="text-anchor:start">unión</text><text x="${f(W + e + 3)}" y="${f(R.ys + 6)}" class="t s" style="text-anchor:start">a 45°</text>` : ''}
-  ${dim(0, -e - 14, W, -e - 14, num(W) + ' mm', W / 2, -e - 17)}${dim(-e - 14, 0, -e - 14, H, num(H) + ' mm', -e - 17, H / 2, 1)}
-  ${win(R.U, P.wh1)}${win(R.L, P.wh2, 1)}
-  <text x="${f(W + e + 4)}" y="${f(-e - 6)}" class="t s" style="text-anchor:end">esquina ${num(P.cw)} × ${num(P.ch)}</text>`;
+// ---------- Revisión ----------
+const minSafeH = () => Math.ceil((P.ledH + R.intr + P.imp) * 2) / 2;
+function review() {
+  const mat = MATS[P.mat] || MATS.petg, g = R.pieces.reduce((s, pc) => { const sh = Math.min(pc.vol, pc.area * 1.7); return s + (sh + (pc.vol - sh) * .15) * mat[1] / 1000; }, 0);
+  const ball = (BALLS[P.ball] || BALLS.futbol)[0].split(',')[0].toLowerCase(), spare = R.room - R.intr, fits = R.pieces.every(pc => pc.fits);
+  const items = [];
+  items.push([spare >= P.imp ? 'ok' : spare >= 0 ? 'warn' : 'bad', R.intr >= R.ballR - .01 ? `Una pelota de ${ball} cabe entera en el hueco mayor` : `Una pelota de ${ball} entra ${R.intr.toFixed(1)} mm`,
+    `Los LED quedan a ${R.room.toFixed(1)} mm del frente${spare >= 0 ? `: sobran ${spare.toFixed(1)} mm` : ''}. El hueco mayor mide ⌀ ${(2 * (R.gapCircle ? R.gapCircle.r : 0)).toFixed(0)} mm (marcado en el plano).`]);
+  items.push(isFinite(R.clear) ? [R.clear >= 6 ? 'ok' : R.clear >= 0 ? 'warn' : 'bad', `Centros a ${R.clear.toFixed(1)} mm del LED más cercano`, 'Con medidas de ±3 mm conviene 6 mm o más. La orilla va por fuera de la placa y no toca ningún LED.']
+    : ['info', 'Sin posiciones de LED para comparar', 'Compara con la foto en «Plano y foto». La orilla va por fuera de la placa y no toca ningún LED.']);
+  items.push([fits ? 'ok' : 'bad', `${R.pieces.length} pieza${R.pieces.length > 1 ? 's' : ''}${fits ? `, todas caben en la cama de ${P.bed} mm` : ': alguna no cabe en la cama'}`, R.nRim > 1 ? `La orilla sale en ${R.nRim} partes unidas con pasadores de filamento de 1.75 mm.` : 'La orilla sale en una sola pieza.']);
+  const fx = [R.brackets.length && `${R.brackets.length} escuadras a la lámina`, R.used.filter(u => u[2] === 'esquina').length && `${R.used.filter(u => u[2] === 'esquina').length} tornillos en esquinas`, R.used.filter(u => u[2] === 'centro').length && `${R.used.filter(u => u[2] === 'centro').length} tornillos en los centros`].filter(Boolean);
+  items.push([fx.length ? 'ok' : 'info', fx.length ? fx.join(' · ') : 'Sin tornillos', fx.length ? `Tornillos M${Math.round(P.hd - .5)} con arandela; agujeros holgados de ${(P.hd + 2 * P.tolH).toFixed(1)} mm.` : 'Pega la orilla y los centros con silicón o cinta VHB.']);
+  items.push(['info', `≈ ${Math.round(g)} g de ${mat[0]}`, P.acc ? `Con frente de color de ${P.accT} mm: un solo cambio de filamento por pieza.` : 'En negro se pierde con el fondo del rótulo.']);
+  $('review').innerHTML = items.map(([s, b, t]) => `<div class="chk"><i class="${s}">${s === 'ok' ? '✓' : s === 'info' ? 'i' : '!'}</i><div><b>${esc(b)}</b><span>${esc(t)}</span></div></div>`).join('');
+  const mh = minSafeH();
+  $('protNote').textContent = `Con ${P.h} mm, una pelota de ${ball} entra ${R.intr.toFixed(1)} mm y los LED están a ${R.room.toFixed(1)} mm. Altura mínima segura: ${mh} mm (incluye ${P.imp} mm por golpe fuerte).`;
+  $('minH').disabled = Math.abs(mh - P.h) < .01;
 }
+$('minH').addEventListener('click', () => { if (!R) return; P.h = minSafeH(); fill(); commit(); });
 
-// ---- Construcción
-const stats = () => {
-  const mat = MATS[P.mat] || MATS.petg, g = R.pieces.reduce((s, pc) => { const sh = Math.min(pc.vol, pc.area * 1.3); return s + (sh + (pc.vol - sh) * .2) * mat[1] / 1000; }, 0);
-  const sz = R.pieces[0].size, nH = R.holes.length;
-  $('stats').innerHTML = [[R.n === 1 ? '1 pieza' : '2 piezas', R.n === 1 ? 'cabe entera en la cama' : 'unidas a 45° a media altura'],
-    [`${sz[0].toFixed(0)} × ${sz[1].toFixed(0)} × ${sz[2].toFixed(0)}`, R.n === 1 ? 'mm, tamaño' : 'mm, cada pieza'],
-    [`≈ ${Math.round(g)} g`, `de ${mat[0]} en total`], [`${(P.h - P.ledH).toFixed(1)} mm`, `sobre los LED · ${nH} tornillos`]]
-    .map(([b, s]) => `<div><b>${b}</b><span>${s}</span></div>`).join('');
-};
-let W3 = null;
-function rebuild() {
+let W3 = null, busyT;
+function rebuild(now) {
   if (!W3) return;
-  const warn = [];
-  try {
-    if (P.yT + P.wh1 >= P.H - P.yB - P.wh2) throw new Error('los huecos superior e inferior se enciman: revisa los altos y las distancias a los bordes.');
-    if (P.ww >= P.W - 2 * P.fw) throw new Error('el ancho de los huecos es mayor que el espacio dentro del marco.');
-    R = buildProtector(W3, P); warn.push(...R.warn);
-    if (P.mat === 'pla') warn.push('El PLA se ablanda al sol; para marcadores de exterior usa PETG o ASA.');
-    if (R.pieces.some(pc => !pc.ok)) warn.push('La malla salió con errores; cambia un poco las medidas.');
-    draw3D(); drawPlan(); stats(); frame(); $('dl').disabled = false;
-  } catch (err) { warn.unshift('No se pudo generar con estas medidas: ' + (err.message || err)); }
-  $('warn').innerHTML = warn.map(w => `<li>${esc(w)}</li>`).join('');
+  $('busy').hidden = false; clearTimeout(busyT);
+  busyT = setTimeout(() => {
+    const warn = [];
+    try {
+      R = buildProtector(W3, P); warn.push(...R.warn);
+      if (P.mat === 'pla') warn.push('El PLA se ablanda al sol; para marcadores de exterior usa PETG o ASA.');
+      if (R.pieces.some(pc => !pc.ok)) warn.push('La malla salió con errores; cambia un poco las medidas.');
+      paint(); draw3D(); drawPlan(); review(); frame(); $('dl').disabled = false;
+    } catch (err) { warn.unshift('No se pudo generar con estas medidas: ' + (err.message || err)); }
+    $('warn').innerHTML = warn.map(w => `<li>${esc(w)}</li>`).join('');
+    $('busy').hidden = true; vis(); bars();
+  }, now ? 0 : 30);
 }
 
-// ---- Descarga (.zip con STL + LÉEME)
+// ---------- Descargas ----------
 const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let j = 0; j < 8; j++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
 const crc32 = u => { let c = ~0; for (let i = 0; i < u.length; i++) c = CRC[(c ^ u[i]) & 255] ^ (c >>> 8); return ~c >>> 0; };
 function zip(files) {
@@ -446,27 +821,41 @@ function stl(pos, tri) {
   }
   return new Uint8Array(b);
 }
+const slug = s => String(s).toLowerCase().normalize('NFD').replace(/[^a-z0-9 ]/g, '').trim().replace(/ +/g, '_') || 'digito';
 let dlNs = null;
 if (window.claude && window.claude.use) window.claude.use('downloads').then(d => { dlNs = d; }).catch(() => {});
-$('dl').addEventListener('click', async () => {
-  if (!R) return;
-  const tag = `${Math.round(P.W)}x${Math.round(P.H)}`, slug = n => n.toLowerCase().replace(/^pieza /, '').replace(/[^a-z]/g, '');
-  const lines = [`Protector antipelotazos · placa ${P.W} × ${P.H} mm · ${R.n} pieza(s)`, '',
-    'Imprimir: PETG o ASA, 3-4 paredes, 20 % gyroid, capa 0.2 mm. Los STL ya vienen con la cara del frente sobre la cama; no necesitan soportes.',
-    `Tornillos: ${R.holes.length} × M3 (agujero ${P.hd} mm). Largo = ${P.hfl} mm bajo la cabeza + placa + lámina del rótulo.`, '', 'Medidas usadas (mm):',
-    ...FIELDS.map(([k, l]) => `  ${l}: ${P[k]}`)];
-  const files = R.pieces.map(pc => ({name: `protector_${tag}_${slug(pc.name)}.stl`, data: stl(pc.ppos, pc.ptri)}));
-  files.push({name: 'LEEME.txt', data: new TextEncoder().encode(lines.join('\r\n'))});
-  const blob = zip(files), name = `protector_digito_${tag}.zip`;
+async function offer(name, blob) {
   $('dlmsg').textContent = '';
   if (dlNs) {
     try { await dlNs.save({filename: name, data: blob}); $('dlmsg').textContent = 'Listo: ' + name; }
     catch (err) { $('dlmsg').textContent = err && err.code === 'declined' ? 'Descarga cancelada.' : err && err.code === 'host_unavailable' ? 'Esta app no puede guardar archivos; ábrelo en una computadora.' : 'No se pudo descargar aquí; abre la página en el navegador de tu computadora.'; }
-  } else if (window.claude) { $('dlmsg').textContent = 'La descarga no está disponible en esta vista; abre la página en el navegador de tu computadora.'; }
+  } else if (window.claude) $('dlmsg').textContent = 'La descarga no está disponible en esta vista; abre la página en el navegador de tu computadora.';
   else { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); $('dlmsg').textContent = 'Descargado: ' + name; }
+}
+const enc = s => new TextEncoder().encode(s);
+$('dl').addEventListener('click', () => {
+  if (!R) return;
+  const tag = slug(P.name), files = [];
+  R.pieces.forEach(pc => pc.parts.forEach(q => files.push({name: `${slug(pc.name)}${q.tag ? '_frente' : ''}.stl`, data: stl(q.ppos, q.ptri)})));
+  const lines = [`Protector antipelotazos · ${P.name} · placa ${P.W} × ${P.H} mm`, '',
+    `Piezas: ${R.pieces.map(pc => pc.name).join(', ')}.`,
+    'Imprimir: PETG o ASA, 4 paredes, 15 % de relleno, capa 0.2 mm. Los STL vienen con el frente sobre la cama; sin soportes.',
+    P.acc ? 'Frente de color: en Bambu Studio selecciona juntos la pieza y su "_frente", carga como un solo objeto con varias partes y asigna el otro filamento a "_frente".' : '',
+    R.nRim > 1 ? 'Uniones de la orilla: un trozo de filamento de 1.75 mm (unos 15 mm) en cada agujero de unión, y pegamento.' : '',
+    R.brackets.length ? `Escuadras: ${R.brackets.length}. Taladra la lámina en su lugar y atornilla.` : '',
+    R.used.length ? `Tornillos en la placa: ${R.used.map(u => `${u[2]} (${u[0]}, ${u[1]})`).join(', ')}. Agujero de ${(P.hd + 2 * P.tolH).toFixed(1)} mm: usa arandela.` : '',
+    `Protección: una pelota de ${(BALLS[P.ball] || BALLS.futbol)[0]} entra ${R.intr.toFixed(1)} mm; los LED están a ${R.room.toFixed(1)} mm del frente.`,
+    isFinite(R.clear) ? `Holgura mínima de los centros a los LED (según los datos): ${R.clear.toFixed(1)} mm.` : '', '',
+    'Para volver a abrir estas medidas: botón "Importar .json" con medidas.json.'].filter(Boolean);
+  files.push({name: 'LEEME.txt', data: enc(lines.join('\r\n'))});
+  files.push({name: 'medidas.json', data: enc(JSON.stringify(P, null, 1))});
+  offer(`protector_${tag}.zip`, zip(files));
 });
+$('exp').addEventListener('click', () => offer(`${slug(P.name)}.json`, new Blob([JSON.stringify(P, null, 1)], {type: 'application/json'})));
 
-// ---- Cargar manifold (geometría sólida)
+fill(); presetList(); histBtns();
+
+// ---------- Cargar manifold ----------
 try {
   const {default: Module} = await import(MCDN + 'manifold.js');
   let bin = null;
@@ -474,8 +863,9 @@ try {
     try { const r = await fetch(u); if (r.ok) { const b = new Uint8Array(await r.arrayBuffer()); if (b[0] === 0 && b[1] === 0x61 && b[2] === 0x73) { bin = b; break; } } } catch (_) {}
   }
   W3 = await Module(bin ? {wasmBinary: bin} : {locateFile: () => MCDN + 'manifold.wasm'}); W3.setup();
-  $('load').hidden = true; rebuild(); frame(true);
+  $('load').hidden = true; rebuild(true); setTimeout(() => frame(true), 300);
 } catch (err) { $('load').textContent = 'No se pudo cargar el motor 3D (revisa la conexión a internet): ' + (err.message || err); }
+
 }
 </script>
 </body>
