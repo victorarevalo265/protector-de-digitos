@@ -159,6 +159,21 @@ details.box summary{list-style:none;display:flex;justify-content:space-between;a
 details.box summary::-webkit-details-marker{display:none}
 details.box summary::after{content:"▾";color:var(--mute);transition:transform .2s}
 details.box[open] summary::after{transform:rotate(180deg)}
+/*hed*/
+.bar.hed{gap:6px 8px;justify-content:flex-start}.bar.hed #hedDone{margin-left:auto}
+.hf{display:inline-flex;align-items:center;gap:5px;font-size:13px;color:#c9d6e2;background:#15304a;border:1px solid #2a4a68;border-radius:9px;padding:0 8px;height:38px}
+.hf input{width:62px;border:0;background:none;color:#fff;font-size:15px;text-align:right;font-variant-numeric:tabular-nums}
+.hf i{font-style:normal;font-size:12px;color:#9fb0c1}
+.hsel{display:inline-flex;gap:6px;align-items:center}.hsel b{color:#ff8a83;font-size:14px}
+.zoom{display:inline-flex;gap:4px}.zoom .btn{min-width:38px}
+.coord{position:absolute;right:12px;bottom:10px;font:500 13px Geist,system-ui,sans-serif;color:#cfe0ee;background:rgba(8,22,36,.8);padding:4px 10px;border-radius:8px;font-variant-numeric:tabular-nums;pointer-events:none}
+.mv{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.mvrow{display:flex;gap:8px}.mvrow .txt{flex:1}
+.mvlist{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
+.mvlist li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.mvlist b{display:block;font-size:14px;font-weight:600}.mvlist small{display:block;font-size:12px;color:var(--mute)}
+.hedGo{margin-top:6px}
+@media(max-width:600px){#hedHint{display:none}.bar.hed .zoom #zFit{display:none}.hf input{width:52px}}
 @media(max-width:980px){.hero-in{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.tabs svg{display:none}.logo{width:130px}.brand{gap:10px;flex-direction:column;align-items:flex-start}.brand>div{padding-left:0;border-left:0}.hero p{font-size:14px}.stats span{font-size:12px;padding:5px 10px}.actions .primary{width:100%;justify-content:center}}
 
@@ -221,7 +236,15 @@ details.box[open] summary::after{transform:rotate(180deg)}
       <div class="busy" id="busy" hidden>Calculando…</div>
       <div class="load" id="load">Cargando el motor 3D…</div>
       <div class="bar" id="pickBar" hidden><span class="bt" id="pickMsg"></span><button class="btn sm" id="pickUndo" type="button">Quitar punto</button><button class="btn sm primary" id="pickOk" type="button" disabled>Enderezar foto</button><button class="btn sm" id="pickCancel" type="button">Cancelar</button></div>
-      <div class="bar" id="planBar" hidden><span class="bt">Toca un soporte para quitarlo o ponerlo.</span><button class="btn sm" data-q="auto" type="button">Automático</button><button class="btn sm" data-q="all" type="button">Todos</button><button class="btn sm" data-q="none" type="button">Ninguno</button><button class="btn sm" id="hAdd" type="button">+ Agujero</button><button class="btn sm" id="hDel" type="button" disabled>− Agujero</button></div>
+      <div class="bar hed" id="hedBar" hidden>
+        <label class="hf">⌀<input id="f-hd3" data-k="hd" type="number" inputmode="decimal" step="0.1" min="1"><i>mm</i></label>
+        <span class="hsel" id="hSel"><b id="hName">T1</b><label class="hf">X<input id="hX" type="number" inputmode="decimal" step="0.5"></label><label class="hf">Y<input id="hY" type="number" inputmode="decimal" step="0.5"></label><button class="btn sm" id="hDel" type="button" aria-label="Borrar agujero">Borrar</button></span>
+        <span class="zoom"><button class="btn sm" id="zOut" type="button" aria-label="Alejar">−</button><button class="btn sm" id="zIn" type="button" aria-label="Acercar">+</button><button class="btn sm" id="zFit" type="button">Ver todo</button></span>
+        <button class="btn sm primary" id="hedDone" type="button">Listo</button>
+      </div>
+      <div class="coord" id="coord" hidden></div>
+      <div class="hint" id="hedHint" hidden style="max-width:62%;background:rgba(8,22,36,.8);padding:4px 10px;border-radius:8px">Toca para poner un agujero · arrástralo para moverlo · rueda o pellizco para acercar</div>
+      <div class="bar" id="planBar" hidden><span class="bt">Toca un soporte para quitarlo o ponerlo.</span><button class="btn sm" data-q="auto" type="button">Automático</button><button class="btn sm" data-q="all" type="button">Todos</button><button class="btn sm" data-q="none" type="button">Ninguno</button><button class="btn sm hedGo" id="hAdd" type="button">Agujeros</button></div>
     </div>
     <div class="opts">
       <label id="o-exp"><input type="checkbox" id="explode"> Separar las piezas</label>
@@ -284,6 +307,15 @@ details.box[open] summary::after{transform:rotate(180deg)}
           <div class="row"><label for="f-lR">Derecha</label><span class="num"><input id="f-lR" data-k="lR" type="number" inputmode="decimal" step="0.5"><i>mm</i></span></div>
           <div class="row"><label for="f-lT">Arriba</label><span class="num"><input id="f-lT" data-k="lT" type="number" inputmode="decimal" step="0.5"><i>mm</i></span></div>
           <div class="row"><label for="f-lB">Abajo</label><span class="num"><input id="f-lB" data-k="lB" type="number" inputmode="decimal" step="0.5"><i>mm</i></span></div>
+          <div class="lbl">Agujeros de la placa</div>
+          <div class="row"><label for="f-hd2">Diámetro del agujero</label><span class="num"><input id="f-hd2" data-k="hd" type="number" inputmode="decimal" step="0.1" min="1"><i>mm</i></span></div>
+          <button class="btn sm primary hedGo" type="button">Marcar agujeros en el plano</button>
+          <div class="mv">
+            <div class="lbl">Guardar estas medidas</div>
+            <div class="mvrow"><input class="txt" id="mvName" placeholder="Medidas versión 1" aria-label="Nombre de las medidas"><button class="btn primary" id="mvSave" type="button">Guardar</button></div>
+            <p class="note" id="mvMsg" style="margin:4px 0 0">Guarda el tamaño de la placa, los huecos y los agujeros con un nombre.</p>
+            <ul class="mvlist" id="mvList"></ul>
+          </div>
         </div>
       </div>
     </section>
@@ -313,6 +345,7 @@ details.box[open] summary::after{transform:rotate(180deg)}
           <label><input type="radio" name="mount" value="glue" data-k="mount"><b>Sin tornillos</b>Silicón o cinta VHB.</label>
         </div>
         <div class="row sel" id="holesRow"><label for="f-holesMode">Agujeros de la placa</label><select id="f-holesMode" data-k="holesMode"><option value="ficha">Los de la ficha del 30</option><option value="custom">Los míos</option></select></div>
+        <div id="hedRow" class="tools" style="margin-top:4px"><button class="btn sm primary hedGo" type="button">Marcar agujeros en el plano</button><span id="hedNote"></span></div>
         <div id="holesBox" hidden><textarea id="f-holes" data-k="holes" spellcheck="false" aria-label="Agujeros de la placa, x y en mm"></textarea><p class="note">Un agujero por línea: x, y en mm. También puedes arrastrarlos en el plano.</p></div>
       </div>
     </section>
@@ -668,7 +701,7 @@ const ADV = [
   ['Orilla', [['t', 'Grosor de la orilla'], ['gap', 'Juego con el borde de la placa'], ['drop', 'Placa + separación hasta la lámina'], ['cc', 'Chaflán interior en las esquinas'], ['rr', 'Redondeo exterior']]],
   ['Cuadros del centro', [['wr', 'Grosor del marco del cuadro'], ['cr', 'Redondeo u ochavado']]],
   ['Acabado', [['fch', 'Chaflán del frente'], ['accT', 'Espesor del frente de color'], ['imp', 'Margen extra por golpe fuerte']]],
-  ['Tornillos', [['hd', 'Diámetro del tornillo'], ['tolH', 'Holgura extra en los agujeros'], ['hbd', 'Diámetro de cabeza o arandela'], ['hfl', 'Espesor bajo la cabeza']]],
+  ['Tornillos', [['hd', 'Diámetro del agujero (tornillo)'], ['tolH', 'Holgura extra en los agujeros'], ['hbd', 'Diámetro de cabeza o arandela'], ['hfl', 'Espesor bajo la cabeza']]],
   ['Escuadras en L', [['nT', 'Arriba', 'n'], ['nB', 'Abajo', 'n'], ['nL', 'Izquierda', 'n'], ['nR', 'Derecha', 'n'], ['Lf', 'Largo del pie'], ['Lw', 'Ancho'], ['ft', 'Grosor del pie']]],
   ['Impresora', [['bed', 'Tamaño de la cama'], ['split', 'Partir en piezas', [['auto', 'Si no cabe en la cama'], ['1', 'Nunca']]]]]
 ];
@@ -707,7 +740,7 @@ function fill() {
 }
 function vis() {
   $('ledsBox').hidden = P.base !== 'custom';
-  $('holesRow').hidden = !useHoles(); $('holesBox').hidden = !useHoles() || P.holesMode !== 'custom'; $('hAdd').hidden = $('hDel').hidden = !useHoles();
+  $('holesRow').hidden = !useHoles(); $('holesBox').hidden = !useHoles() || P.holesMode !== 'custom'; $('hedRow').hidden = !useHoles();
   document.querySelectorAll('[data-seg]').forEach(g => g.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(P[g.dataset.seg]) === b.dataset.v)));
   summaries();
   document.querySelectorAll('[data-ring]').forEach(b => b.setAttribute('aria-pressed', b.dataset.ring === P.ringUI));
@@ -719,7 +752,7 @@ function vis() {
   $('ledCount').textContent = parsePts(P.leds).length + ' LED';
   const ap = resolveDigit(P);
   $('autoNote').textContent = ap.auto ? `Se ubican solos con las posiciones de los LED${P.base === 'd12' ? ' del dígito 30 (ajustados si cambias el tamaño)' : ''}.` : 'No hay posiciones de LED para ubicarlos solos: usa la foto o las medidas.';
-  $('o-op').hidden = view !== 'plan' || !P.photo; $('legend').hidden = view !== 'plan' || !!pick; $('legendCut').hidden = view !== 'cut';
+  $('o-op').hidden = view !== 'plan' || !P.photo; $('legend').hidden = view !== 'plan' || !!pick || hed; $('legendCut').hidden = view !== 'cut';
 }
 function summaries() {
   const li = LEDTYPES[P.ledType] || LEDTYPES.r5, m = {L: 'Escuadras en L a la lámina', holes: 'Tornillos en las esquinas', both: 'Escuadras y tornillos', glue: 'Sin tornillos (silicón)'}[P.mount];
@@ -782,6 +815,30 @@ $('nOk').addEventListener('click', () => {
 });
 $('imp').addEventListener('change', e => { const f = e.target.files[0]; if (!f) return; f.text().then(t => { try { const o = JSON.parse(t); P = {...DEF, ...o}; if (P.name) store.saved[P.name] = {...P}; presetList(); fill(); commit(); frame(true); $('dlmsg').textContent = 'Medidas importadas.'; } catch (_) { $('dlmsg').textContent = 'Ese archivo no es un .json de medidas.'; } }); e.target.value = ''; });
 
+// ---------- Medidas guardadas (versiones) ----------
+const MVK = ['W', 'H', 'uL', 'uT', 'uR', 'uB', 'lL', 'lT', 'lR', 'lB', 'ringMode', 'ringUI', 'holes', 'holesMode', 'hd'];
+store.mv = store.mv || [];
+let mvArm = -1;
+function mvRender() {
+  $('mvList').innerHTML = store.mv.map((m, i) => `<li><div><b>${esc(m.name)}</b><small>${esc(m.digit)} · ${m.d.W} × ${m.d.H} mm · ${parsePts(m.d.holes || '').length} agujeros · ⌀ ${m.d.hd} · ${esc(m.date)}</small></div><button class="btn sm" type="button" data-mvu="${i}">Usar</button><button class="btn sm" type="button" data-mvd="${i}" aria-label="Borrar ${esc(m.name)}">${mvArm === i ? '¿Borrar?' : '×'}</button></li>`).join('');
+  $('mvName').placeholder = `Medidas versión ${store.mv.length + 1}`;
+}
+$('mvSave').addEventListener('click', () => {
+  const name = ($('mvName').value || $('mvName').placeholder).trim(), d = {};
+  if (P.holesMode !== 'custom') toCustomHoles();
+  for (const k of MVK) d[k] = P[k];
+  const now = new Date(), m = {name, digit: P.name || PRE, date: now.toLocaleDateString('es-GT', {day: 'numeric', month: 'short', year: 'numeric'}) + ' ' + now.toLocaleTimeString('es-GT', {hour: '2-digit', minute: '2-digit'}), d};
+  const i = store.mv.findIndex(x => x.name === name); if (i >= 0) store.mv[i] = m; else store.mv.unshift(m);
+  saveStore(); $('mvName').value = ''; mvArm = -1; mvRender(); fill(); commit(true);
+  $('mvMsg').textContent = `Guardadas como «${name}»${i >= 0 ? ' (reemplacé la anterior con ese nombre)' : ''}.`;
+});
+$('mvList').addEventListener('click', e => {
+  const u = e.target.closest('[data-mvu]'), dl = e.target.closest('[data-mvd]');
+  if (u) { const m = store.mv[+u.dataset.mvu]; if (!m) return; P = {...P, ...m.d}; mvArm = -1; fill(); commit(); frame(true); mvRender(); $('mvMsg').textContent = `Usando «${m.name}».`; }
+  if (dl) { const i = +dl.dataset.mvd; if (mvArm !== i) { mvArm = i; mvRender(); return; } const m = store.mv.splice(i, 1)[0]; mvArm = -1; saveStore(); mvRender(); $('mvMsg').textContent = `Borré «${m.name}».`; }
+});
+mvRender();
+
 // ---------- Vistas ----------
 let view = '3d';
 function setView(v) {
@@ -798,7 +855,7 @@ $('col').addEventListener('change', () => { paint(); drawPlan(); });
 
 // ---------- Foto: esquinas y corrección de perspectiva ----------
 let photoRaw = null, pick = null, sel = -1;
-const bars = () => { $('pickBar').hidden = !(view === 'plan' && pick); $('planBar').hidden = !(view === 'plan' && !pick); $('hDel').disabled = sel < 0; };
+const bars = () => { $('pickBar').hidden = !(view === 'plan' && pick); $('planBar').hidden = !(view === 'plan' && !pick && !hed); $('hedBar').hidden = $('hedHint').hidden = !(view === 'plan' && !pick && hed); $('hDel').disabled = sel < 0; if (hed) hedSelUI(); };
 $('photo').addEventListener('change', async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
   const url = URL.createObjectURL(f), img = new Image(); img.src = url;
@@ -846,6 +903,7 @@ let drag = null;
 const winOf = () => ({U: [P.uL, P.uT, P.uR, P.uB], L: [P.lL, P.lT, P.lR, P.lB]});
 const holesNow = () => P.holesMode === 'custom' ? parsePts(P.holes) : resolveDigit(P).holes;
 svg.addEventListener('pointerdown', e => {
+  if (hed && !pick && view === 'plan') return hedDown(e);
   const pt = toSvg(e);
   if (pick) {
     const hit = e.target.closest('[data-pk]');
@@ -863,6 +921,7 @@ svg.addEventListener('pointerdown', e => {
   svg.setPointerCapture(e.pointerId); e.preventDefault(); bars(); drawPlan();
 });
 svg.addEventListener('pointermove', e => {
+  if (hed && !pick) return hedMove(e);
   if (!drag) return; const pt = toSvg(e);
   if (pick) { pick[drag.pk] = [pt.x, pt.y]; drawPlan(); return; }
   const dx = pt.x - drag.start.x, dy = pt.y - drag.start.y, r = v => Math.round(v * 2) / 2;
@@ -875,12 +934,106 @@ svg.addEventListener('pointermove', e => {
   drawPlan(true);
 });
 const endDrag = () => { if (!drag) return; const was = drag; drag = null; if (pick) { drawPlan(); bars(); $('pickOk').disabled = pick.length !== 4; return; } fill(); commit(true); if (was.kind === 'H') bars(); };
-svg.addEventListener('pointerup', endDrag); svg.addEventListener('pointercancel', endDrag);
-$('hAdd').addEventListener('click', () => { toCustomHoles(); const hs = parsePts(P.holes); hs.push([Math.round(P.W / 2), Math.round(P.H / 2)]); P.holes = hs.map(h => h.join(', ')).join('\n'); sel = hs.length - 1; fill(); commit(); bars(); });
+svg.addEventListener('pointerup', e => hed && !pick ? hedUp(e) : endDrag()); svg.addEventListener('pointercancel', e => hed && !pick ? hedUp(e) : endDrag());
+svg.addEventListener('pointerleave', () => { $('coord').hidden = true; });
 $('hDel').addEventListener('click', () => { if (sel < 0) return; toCustomHoles(); const hs = parsePts(P.holes); hs.splice(sel, 1); P.holes = hs.map(h => h.join(', ')).join('\n'); sel = -1; fill(); commit(); bars(); });
+
+// ---------- Editor de agujeros: cuadrícula en mm, zoom y arrastre ----------
+let hed = false, zv = null, hdrag = null;
+const ptrs = new Map(), snap = v => Math.round(v * 2) / 2;
+const hedBase = () => { const m = 8 + P.gap + P.t, r = svg.getBoundingClientRect(), cw = r.width || 800, ch = r.height || 600, tp = ($('hedBar').offsetHeight || 56) + 36, lp = 30;
+  const T = tp * (P.H + 2 * m) / Math.max(120, ch - tp), L = lp * (P.W + 2 * m) / Math.max(120, cw - lp); return [-m - L, -m - T, P.W + 2 * m + L, P.H + 2 * m + T]; };
+const hedVB = () => { const [bx, by, bw, bh] = hedBase(); if (!zv) zv = {cx: bx + bw / 2, cy: by + bh / 2, z: 1}; return [zv.cx - bw / zv.z / 2, zv.cy - bh / zv.z / 2, bw / zv.z, bh / zv.z]; };
+const clampZ = () => { const [bx, by, bw, bh] = hedBase(); zv.z = Math.max(1, Math.min(60, zv.z)); zv.cx = Math.max(bx, Math.min(bx + bw, zv.cx)); zv.cy = Math.max(by, Math.min(by + bh, zv.cy)); };
+const zoomAt = (x, y, f) => { const z0 = zv.z; zv.z *= f; clampZ(); const r = z0 / zv.z; zv.cx = x + (zv.cx - x) * r; zv.cy = y + (zv.cy - y) * r; clampZ(); drawPlan(true); };
+const atM = (cx, cy, m) => { const pt = svg.createSVGPoint(); pt.x = cx; pt.y = cy; return pt.matrixTransform(m); };
+const setHoles = hs => { P.holes = hs.map(h => h.join(', ')).join('\n'); };
+function enterHed() { if (P.holesMode !== 'custom') { toCustomHoles(); fill(); commit(true); } hed = true; zv = null; sel = -1; setView('plan'); }
+document.querySelectorAll('.hedGo').forEach(b => b.addEventListener('click', enterHed));
+$('hedDone').addEventListener('click', () => { hed = false; sel = -1; $('coord').hidden = true; bars(); drawPlan(); vis(); });
+$('zIn').addEventListener('click', () => { hedVB(); const h = parsePts(P.holes)[sel]; if (h) { zv.cx = h[0]; zv.cy = h[1]; } zoomAt(zv.cx, zv.cy, 1.6); });
+$('zOut').addEventListener('click', () => { hedVB(); zoomAt(zv.cx, zv.cy, 1 / 1.6); });
+$('zFit').addEventListener('click', () => { zv = null; drawPlan(); });
+svg.addEventListener('wheel', e => { if (!hed || view !== 'plan' || pick) return; e.preventDefault(); const p = toSvg(e); zoomAt(p.x, p.y, Math.exp(-e.deltaY * .0018)); }, {passive: false});
+function hedSelUI() {
+  const hs = parsePts(P.holes), h = hs[sel]; $('hX').disabled = $('hY').disabled = $('hDel').disabled = !h; $('hName').textContent = h ? 'T' + (sel + 1) : 'Ninguno';
+  if (h) { if (document.activeElement !== $('hX')) $('hX').value = h[0]; if (document.activeElement !== $('hY')) $('hY').value = h[1]; } else { $('hX').value = ''; $('hY').value = ''; }
+}
+['hX', 'hY'].forEach((id, j) => $(id).addEventListener('input', e => { const v = parseFloat(e.target.value); if (!isFinite(v) || sel < 0) return; const hs = parsePts(P.holes); if (!hs[sel]) return;
+  hs[sel][j] = v; setHoles(hs); drawPlan(true); clearTimeout(tm); tm = setTimeout(() => { fill(); commit(true); }, 400); }));
+function hedDown(e) {
+  ptrs.set(e.pointerId, {x: e.clientX, y: e.clientY}); try { svg.setPointerCapture(e.pointerId); } catch (_) {}
+  e.preventDefault();
+  if (ptrs.size === 2) { const [a, b] = [...ptrs.values()], m = svg.getScreenCTM().inverse(); hedVB(); hdrag = {pinch: true, d0: Math.hypot(a.x - b.x, a.y - b.y), z0: zv.z, c0: {...zv}, mid: atM((a.x + b.x) / 2, (a.y + b.y) / 2, m)}; return; }
+  const h = e.target.closest('[data-h]'), m = svg.getScreenCTM().inverse(), p = atM(e.clientX, e.clientY, m);
+  if (h) { sel = +h.dataset.h; const hs = parsePts(P.holes); hdrag = {hole: sel, m, p0: p, orig: hs[sel].slice(), hs}; bars(); drawPlan(true); }
+  else hdrag = {pan: true, m, p0: p, sx: e.clientX, sy: e.clientY, c0: {...hedVB() && zv}, moved: false};
+}
+function hedMove(e) {
+  if (ptrs.has(e.pointerId)) ptrs.set(e.pointerId, {x: e.clientX, y: e.clientY});
+  const m = svg.getScreenCTM(); if (m) { const q = atM(e.clientX, e.clientY, m.inverse()); const ins = q.x > -30 && q.y > -30 && q.x < P.W + 30 && q.y < P.H + 30;
+    $('coord').hidden = !ins; if (ins) $('coord').textContent = `x ${snap(q.x).toFixed(1)} · y ${snap(q.y).toFixed(1)} mm`; }
+  if (!hdrag) return;
+  if (hdrag.pinch) { if (ptrs.size < 2) return; const [a, b] = [...ptrs.values()], d = Math.hypot(a.x - b.x, a.y - b.y);
+    zv = {...hdrag.c0, z: hdrag.z0}; zoomAt(hdrag.mid.x, hdrag.mid.y, d / Math.max(1, hdrag.d0)); return; }
+  const p = atM(e.clientX, e.clientY, hdrag.m);
+  if (hdrag.hole !== undefined) { const x = Math.max(0, Math.min(P.W, snap(hdrag.orig[0] + p.x - hdrag.p0.x))), y = Math.max(0, Math.min(P.H, snap(hdrag.orig[1] + p.y - hdrag.p0.y)));
+    hdrag.hs[hdrag.hole] = [x, y]; setHoles(hdrag.hs); hdrag.moved = true; drawPlan(true); return; }
+  if (Math.hypot(e.clientX - hdrag.sx, e.clientY - hdrag.sy) > 5) hdrag.moved = true;
+  if (hdrag.moved) { zv.cx = hdrag.c0.cx - (p.x - hdrag.p0.x); zv.cy = hdrag.c0.cy - (p.y - hdrag.p0.y); clampZ(); drawPlan(true); }
+}
+function hedUp(e) {
+  ptrs.delete(e.pointerId); const d = hdrag; if (!d) return;
+  if (d.pinch) { hdrag = null; return; }
+  hdrag = null;
+  if (d.hole !== undefined) { if (d.moved) { fill(); commit(true); } else drawPlan(); bars(); return; }
+  if (!d.moved) { const x = snap(d.p0.x), y = snap(d.p0.y);
+    if (x >= 0 && y >= 0 && x <= P.W && y <= P.H) { const hs = parsePts(P.holes); hs.push([x, y]); setHoles(hs); sel = hs.length - 1; fill(); commit(true); }
+    else sel = -1;
+    bars(); drawPlan(); }
+}
+document.addEventListener('keydown', e => {
+  if (!hed || view !== 'plan' || sel < 0 || e.target.matches('input,textarea,select')) return;
+  const st = e.shiftKey ? 5 : .5, mv = {ArrowLeft: [-st, 0], ArrowRight: [st, 0], ArrowUp: [0, -st], ArrowDown: [0, st]}[e.key];
+  if (mv) { e.preventDefault(); const hs = parsePts(P.holes); if (!hs[sel]) return; hs[sel] = [snap(hs[sel][0] + mv[0]), snap(hs[sel][1] + mv[1])]; setHoles(hs); drawPlan(true); clearTimeout(tm); tm = setTimeout(() => { fill(); commit(true); }, 400); }
+  else if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); $('hDel').click(); }
+});
+function drawHed() {
+  const vb = hedVB(), sr = svg.getBoundingClientRect(), cw = sr.width || 800, ch = sr.height || 600, ppm = Math.min(cw / vb[2], ch / vb[3]);
+  const vw = cw / ppm, vh = ch / ppm, vx = zv.cx - vw / 2, vy = zv.cy - vh / 2, px = v => (v / ppm).toFixed(3), f = v => (+v).toFixed(2);
+  svg.setAttribute('viewBox', vb.map(v => v.toFixed(2)).join(' ')); svg.style.touchAction = 'none';
+  const {W, H} = P; pb.setAttribute('width', W); pb.setAttribute('height', H); pb.setAttribute('fill', '#0f2032'); setImg(P.photo || '', W, H, +$('photoOp').value);
+  const minor = ppm >= 5 ? 1 : ppm >= 1.2 ? 5 : 10, major = minor === 10 ? 50 : 10, lab = [5, 10, 20, 50, 100].find(s => s * ppm >= 34) || 100;
+  const gx0 = Math.max(0, Math.ceil(vx / minor) * minor), gx1 = Math.min(W, vx + vw), gy0 = Math.max(0, Math.ceil(vy / minor) * minor), gy1 = Math.min(H, vy + vh);
+  let grid = '';
+  for (let x = gx0; x <= gx1 + 1e-6; x += minor) { const M = Math.abs(x % major) < 1e-6, F = Math.abs(x % 5) < 1e-6; grid += `<line x1="${f(x)}" y1="0" x2="${f(x)}" y2="${H}" stroke="${M ? 'rgba(159,195,230,.42)' : F ? 'rgba(159,195,230,.22)' : 'rgba(159,195,230,.1)'}" stroke-width="${px(M ? 1 : .8)}"/>`; }
+  for (let y = gy0; y <= gy1 + 1e-6; y += minor) { const M = Math.abs(y % major) < 1e-6, F = Math.abs(y % 5) < 1e-6; grid += `<line x1="0" y1="${f(y)}" x2="${W}" y2="${f(y)}" stroke="${M ? 'rgba(159,195,230,.42)' : F ? 'rgba(159,195,230,.22)' : 'rgba(159,195,230,.1)'}" stroke-width="${px(M ? 1 : .8)}"/>`; }
+  const hs = parsePts(P.holes), r = Math.max(.5, P.hd / 2), fs = px(11), barH = (($('hedBar').offsetHeight || 50) + 18) / ppm, rT = vy + barH, rL = vx, rw = 20 / ppm;
+  let ticks = '';
+  for (let x = Math.max(0, Math.ceil(vx / lab) * lab); x <= Math.min(W, vx + vw); x += lab) ticks += `<line x1="${f(x)}" y1="${f(rT + rw * .55)}" x2="${f(x)}" y2="${f(rT + rw)}" stroke="#9fc3e6" stroke-width="${px(1)}"/><text x="${f(x)}" y="${f(rT + rw * .45)}" font-size="${fs}" fill="#cfe0ee" text-anchor="middle" font-family="Geist,sans-serif">${x}</text>`;
+  for (let y = Math.max(0, Math.ceil(vy / lab) * lab); y <= Math.min(H, vy + vh); y += lab) if (y > rT - vy + vy + rw * .3) ticks += `<line x1="${f(rL + rw * .55)}" y1="${f(y)}" x2="${f(rL + rw)}" y2="${f(y)}" stroke="#9fc3e6" stroke-width="${px(1)}"/><text x="${f(rL + rw * .45)}" y="${f(y)}" font-size="${fs}" fill="#cfe0ee" text-anchor="middle" dominant-baseline="middle" font-family="Geist,sans-serif" transform="rotate(-90 ${f(rL + rw * .45)} ${f(y)})">${y}</text>`;
+  const sh = hs[sel], gd = sh ? (() => { const [x, y] = sh, toR = x > W / 2, toB = y > H / 2, ex = toR ? W : 0, ey = toB ? H : 0, dx = Math.abs(ex - x), dy = Math.abs(ey - y), c = '#ff8a83';
+    return `<line x1="${f(ex)}" y1="${f(y)}" x2="${f(x + (toR ? r : -r))}" y2="${f(y)}" stroke="${c}" stroke-width="${px(1.5)}" stroke-dasharray="${px(5)} ${px(3)}"/><line x1="${f(x)}" y1="${f(ey)}" x2="${f(x)}" y2="${f(y + (toB ? r : -r))}" stroke="${c}" stroke-width="${px(1.5)}" stroke-dasharray="${px(5)} ${px(3)}"/>
+      <text x="${f(Math.max(vx + rw + 85 / ppm, Math.min(vx + vw - 85 / ppm, (ex + x) / 2)))}" y="${f(y - 6 / ppm)}" font-size="${px(12)}" fill="#fff" text-anchor="middle" font-family="Geist,sans-serif" font-weight="600" paint-order="stroke" stroke="#0b1a29" stroke-width="${px(3)}">${dx.toFixed(1)} mm ${toR ? 'del borde derecho' : 'del borde izquierdo'}</text>
+      <text x="${f(x + 6 / ppm)}" y="${f(Math.max(rT + rw + 16 / ppm, Math.min(vy + vh - 40 / ppm, (ey + y) / 2)))}" font-size="${px(12)}" fill="#fff" font-family="Geist,sans-serif" font-weight="600" paint-order="stroke" stroke="#0b1a29" stroke-width="${px(3)}">${dy.toFixed(1)} mm ${toB ? 'del borde de abajo' : 'del borde de arriba'}</text>`; })() : '';
+  pl.innerHTML = `${grid}
+  <rect x="0" y="0" width="${W}" height="${H}" fill="none" stroke="#cfe0ee" stroke-width="${px(1.5)}"/>
+  ${R ? `<path d="${R.rim.map(Q => 'M' + Q.map(q => f(q[0]) + ' ' + f(q[1])).join('L') + 'Z').join('')}" fill="rgba(224,82,76,.18)" fill-rule="evenodd" stroke="rgba(255,138,131,.5)" stroke-width="${px(1)}"/>` : ''}
+  ${R && $('showLeds').checked ? R.leds.map(([x, y]) => `<circle cx="${f(x)}" cy="${f(y)}" r="${f(R.li.size / 2)}" fill="#6dff94" fill-opacity=".45"/>`).join('') : ''}
+  ${gd}
+  ${hs.map(([x, y], i) => { const on = i === sel, hit = Math.max(r + 2 / ppm, 14 / ppm);
+    return `<g data-h="${i}" style="cursor:grab"><circle cx="${f(x)}" cy="${f(y)}" r="${f(hit)}" fill="transparent"/><circle cx="${f(x)}" cy="${f(y)}" r="${f(r)}" fill="${on ? 'rgba(224,82,76,.35)' : 'rgba(8,22,36,.75)'}" stroke="${on ? '#ff8a83' : '#fff'}" stroke-width="${px(on ? 2.5 : 1.5)}"/>
+      <path d="M${f(x - r - 4 / ppm)} ${f(y)}H${f(x + r + 4 / ppm)}M${f(x)} ${f(y - r - 4 / ppm)}V${f(y + r + 4 / ppm)}" stroke="${on ? '#ff8a83' : '#fff'}" stroke-width="${px(1)}"/>
+      <text x="${f(x + r + 6 / ppm)}" y="${f(y - r - 3 / ppm)}" font-size="${px(12)}" fill="${on ? '#ff8a83' : '#fff'}" font-family="Geist,sans-serif" font-weight="600" paint-order="stroke" stroke="#0b1a29" stroke-width="${px(3)}">T${i + 1}${on ? '' : ` · ${x}, ${y}`}</text></g>`; }).join('')}
+  <rect x="${f(vx)}" y="${f(rT)}" width="${f(vw)}" height="${f(rw)}" fill="rgba(8,22,36,.88)"/><rect x="${f(rL)}" y="${f(rT)}" width="${f(rw)}" height="${f(vy + vh - rT)}" fill="rgba(8,22,36,.88)"/>
+  ${ticks}<text x="${f(rL + rw * .5)}" y="${f(rT + rw * .5)}" font-size="${px(10)}" fill="#ff8a83" text-anchor="middle" dominant-baseline="middle" font-family="Geist,sans-serif" font-weight="600">mm</text>`;
+  hedSelUI();
+}
 
 function drawPlan(live) {
   if (view !== 'plan') return;
+  if (hed && !pick) return drawHed();
+  pb.setAttribute('fill', '#15161a');
   const f = v => (+v).toFixed(1), num = v => (Math.round(v * 10) / 10).toString();
   if (pick && photoRaw) {
     const {w, h, url} = photoRaw, r = Math.max(w, h) / 70, names = ['1', '2', '3', '4'];
